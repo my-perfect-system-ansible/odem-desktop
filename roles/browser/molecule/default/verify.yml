@@ -1,6 +1,6 @@
 ---
 # Lightweight verify for odem.desktop.browser: Firefox is installed on both
-# platform families; Brave is Debian-only (keyring + package).
+# platform families; Brave via the apt repo (Debian) or the RPM repo (RedHat).
 
 - name: Verify
   hosts: all
@@ -23,8 +23,13 @@
       register: brave_keyring
       when: ansible_facts['os_family'] == 'Debian'
 
-    - name: Brave package is present (Debian)
+    - name: Brave repo file exists (RedHat)
+      ansible.builtin.stat:
+        path: /etc/yum.repos.d/brave-browser.repo
+      register: brave_repo_file
+      when: ansible_facts['os_family'] == 'RedHat'
+
+    - name: Brave package is present
       ansible.builtin.assert:
         that: ansible_facts.packages['brave-browser'] is defined
         msg: brave-browser package missing
-      when: ansible_facts['os_family'] == 'Debian'

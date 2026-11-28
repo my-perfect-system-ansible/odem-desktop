@@ -11,7 +11,7 @@ argument_specs:
         type: bool
         required: false
         default: true
-        description: Install Brave via its HTTPS apt repository (Debian only)
+        description: Install Brave via its HTTPS apt repository (Debian) or RPM repository (RedHat)
       browser_brave_keyring_path:
         type: str
         required: false
@@ -36,3 +36,13 @@ argument_specs:
           - gnupg
           - apt-transport-https
         description: Packages required to install Brave (prereqs, Debian only)
+      browser_brave_rpm_repo_url:
+        type: str
+        required: false
+        default: https://brave-browser-rpm-release.s3.brave.com/brave-browser-rpm-release.s3.brave.com.repo
+        description: Brave RPM repository file URL (RedHat/Fedora)
+      browser_brave_rpm_filename:
+        type: str
+        required: false
+        default: brave-browser
+        description: Filename (without .repo) for the Brave repo file under /etc/yum.repos.d

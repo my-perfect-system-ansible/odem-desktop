@@ -14,7 +14,34 @@ essentials_packages_base:
   - firefox-esr
   - evince
   - autorandr
+  - picom
   - ddcutil
+
+# RedHat/Fedora base list (no xcwd; firefox replaces firefox-esr)
+essentials_packages_base_redhat:
+  - galculator
+  - arandr
+  - iw
+  - espeak
+  - lxde-icon-theme
+  - thunderbird
+  - firefox
+  - evince
+  - autorandr
+  - picom
+  - ddcutil
+
+# RedHat/Fedora sound + GNOME + XDG lists (xdg list identical per family)
+essentials_packages_sound_redhat:
+  - pavucontrol
+  - vorbis-tools
+
+essentials_packages_gnome_redhat:
+  - gnome-system-monitor
+  - network-manager-applet
+  - gnome-screenshot
+  - gedit
+  - gedit-plugins
 
 essentials_packages_sound:
   - pulseaudio

@@ -38,3 +38,43 @@
     update_cache: true
   become: true
   when: ansible_facts['os_family'] == 'Debian'
+
+- name: Install flatpak package (RedHat via dnf CLI)
+  ansible.builtin.command: dnf install -y flatpak
+  when: ansible_facts['os_family'] == 'RedHat'
+  register: dnf_install_flatpak
+  changed_when: "'Nothing to do' not in dnf_install_flatpak.stdout"
+  become: true
+
+- name: List flatpak remotes
+  ansible.builtin.command: flatpak remotes
+  changed_when: false
+  become: true
+  when: ansible_facts['os_family'] == 'RedHat'
+  register: spotify_flatpak_remotes
+
+- name: Add flathub flatpak remote
+  ansible.builtin.command: flatpak remote-add --if-not-exists {{ spotify_flatpak_remote }} {{ spotify_flatpak_remote_url }}
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - spotify_enable_flatpak | bool
+    - spotify_flatpak_remote not in spotify_flatpak_remotes.stdout_lines
+
+- name: Check Spotify flatpak presence
+  ansible.builtin.command: flatpak info {{ spotify_flatpak_id }}
+  failed_when: false
+  changed_when: false
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - spotify_enable_flatpak | bool
+  register: spotify_flatpak_info
+
+- name: Install Spotify flatpak (RedHat)
+  ansible.builtin.command: flatpak install --noninteractive {{ spotify_flatpak_remote }} {{ spotify_flatpak_id }}
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - spotify_enable_flatpak | bool
+    - spotify_flatpak_info.rc | default(1) != 0

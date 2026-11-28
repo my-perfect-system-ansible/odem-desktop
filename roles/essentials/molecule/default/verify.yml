@@ -15,6 +15,9 @@
         that: >-
           ansible_facts.packages['galculator'] is defined
           and ansible_facts.packages['espeak'] is defined
+          and ansible_facts.packages['arandr'] is defined
+          and ansible_facts.packages['autorandr'] is defined
+          and ansible_facts.packages['picom'] is defined
         msg: essentials base packages missing
 
     - name: Wallpaper directory exists

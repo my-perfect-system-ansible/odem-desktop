@@ -1,8 +1,13 @@
 ---
 argument_specs:
   main:
-    short_description: Install Spotify client via HTTPS APT repo
+    short_description: Install Spotify client via HTTPS APT repo (Debian) or flatpak (RedHat)
     options:
+      spotify_enable_flatpak:
+        type: bool
+        required: false
+        default: true
+        description: Install Spotify from flathub via flatpak on RedHat/Fedora
       spotify_key_url:
         type: str
         required: false
@@ -32,3 +37,18 @@ argument_specs:
           - gnupg
           - apt-transport-https
         description: "Packages required to install Spotify (prereqs, Debian only)"
+      spotify_flatpak_id:
+        type: str
+        required: false
+        default: com.spotify.Client
+        description: "Flathub flatpak ID of the Spotify client (RedHat only)"
+      spotify_flatpak_remote:
+        type: str
+        required: false
+        default: flathub
+        description: "Name of the flatpak remote to add and install from (RedHat only)"
+      spotify_flatpak_remote_url:
+        type: str
+        required: false
+        default: https://flathub.org/repo/flathub.flatpakrepo
+        description: "URL of the flatpak remote definition (RedHat only)"

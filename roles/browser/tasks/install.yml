@@ -56,3 +56,21 @@
   when:
     - ansible_facts['os_family'] == 'Debian'
     - browser_enable_brave | bool
+- name: Install Brave repository (RedHat)
+  ansible.builtin.get_url:
+    url: "{{ browser_brave_rpm_repo_url }}"
+    dest: "/etc/yum.repos.d/{{ browser_brave_rpm_filename }}.repo"
+    mode: "0644"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - browser_enable_brave | bool
+
+- name: Install Brave browser package (RedHat via dnf CLI)
+  ansible.builtin.command: dnf install -y brave-browser
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - browser_enable_brave | bool
+  register: dnf_install_brave
+  changed_when: "'Nothing to do' not in dnf_install_brave.stdout"
+  become: true

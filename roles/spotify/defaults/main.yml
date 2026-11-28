@@ -1,4 +1,11 @@
 ---
+
+# Feature toggles — naming pattern: spotify_enable_<feature>
+spotify_enable_flatpak: true
+
+# Regular configuration
+
+# Debian HTTPS apt repo
 spotify_key_url: https://download.spotify.com/debian/pubkey_5384CE82BA52C83A.asc
 spotify_repo_url: https://repository.spotify.com
 spotify_keyring_path: /etc/apt/trusted.gpg.d/spotify.gpg
@@ -8,3 +15,8 @@ spotify_packages:
   - curl
   - gnupg
   - apt-transport-https
+
+# RedHat/Fedora flatpak (no official RPM repo)
+spotify_flatpak_id: com.spotify.Client
+spotify_flatpak_remote: flathub
+spotify_flatpak_remote_url: https://flathub.org/repo/flathub.flatpakrepo

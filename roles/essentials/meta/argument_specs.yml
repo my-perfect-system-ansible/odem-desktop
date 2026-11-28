@@ -16,6 +16,7 @@ argument_specs:
         - firefox-esr
         - evince
         - autorandr
+        - picom
         - ddcutil
         description: Base desktop packages
       essentials_packages_sound:
@@ -35,6 +36,39 @@ argument_specs:
         - xdg-utils
         - xdg-user-dirs
         description: XDG utilities packages
+      essentials_packages_base_redhat:
+        type: list
+        required: false
+        default:
+        - galculator
+        - arandr
+        - iw
+        - espeak
+        - lxde-icon-theme
+        - thunderbird
+        - firefox
+        - evince
+        - autorandr
+        - picom
+        - ddcutil
+        description: Base desktop packages on RedHat/Fedora (no xcwd; firefox replaces firefox-esr)
+      essentials_packages_sound_redhat:
+        type: list
+        required: false
+        default:
+        - pavucontrol
+        - vorbis-tools
+        description: Sound stack packages on RedHat/Fedora
+      essentials_packages_gnome_redhat:
+        type: list
+        required: false
+        default:
+        - gnome-system-monitor
+        - network-manager-applet
+        - gnome-screenshot
+        - gedit
+        - gedit-plugins
+        description: GNOME tools packages on RedHat/Fedora (no gnome-extra-icons equivalent)
       essentials_enable_gnome:
         type: bool
         required: false

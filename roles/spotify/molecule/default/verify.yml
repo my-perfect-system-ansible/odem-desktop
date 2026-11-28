@@ -1,6 +1,7 @@
 ---
-# Lightweight verify for odem.desktop.spotify: the role is Debian-only
-# (apt repo + package); assertions run on Debian hosts.
+# Lightweight verify for odem.desktop.spotify: Debian asserts the apt repo
+# artifacts; RedHat asserts the flatpak package (the flathub remote-add +
+# flatpak install are disabled in containers via spotify_enable_flatpak).
 
 - name: Verify
   hosts: all
@@ -22,3 +23,9 @@
         that: ansible_facts.packages['spotify-client'] is defined
         msg: spotify-client package missing
       when: ansible_facts['os_family'] == 'Debian'
+
+    - name: flatpak package is present (RedHat)
+      ansible.builtin.assert:
+        that: ansible_facts.packages['flatpak'] is defined
+        msg: flatpak package missing
+      when: ansible_facts['os_family'] == 'RedHat'

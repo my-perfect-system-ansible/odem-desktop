@@ -7,7 +7,7 @@
   when: ansible_facts['os_family'] == 'Debian'
 
 - name: Install base desktop packages (RedHat via dnf CLI)
-  ansible.builtin.command: dnf install -y galculator iw espeak lxde-icon-theme thunderbird firefox evince ddcutil
+  ansible.builtin.command: dnf install -y {{ essentials_packages_base_redhat | join(' ') }}
   when: ansible_facts['os_family'] == 'RedHat'
   register: dnf_install_essentials_base
   changed_when: "'Nothing to do' not in dnf_install_essentials_base.stdout"
@@ -21,7 +21,7 @@
   when: ansible_facts['os_family'] == 'Debian'
 
 - name: Install sound stack packages (RedHat via dnf CLI)
-  ansible.builtin.command: dnf install -y pavucontrol vorbis-tools
+  ansible.builtin.command: dnf install -y {{ essentials_packages_sound_redhat | join(' ') }}
   when: ansible_facts['os_family'] == 'RedHat'
   register: dnf_install_essentials_sound
   changed_when: "'Nothing to do' not in dnf_install_essentials_sound.stdout"
@@ -35,7 +35,7 @@
   when: ansible_facts['os_family'] == 'Debian'
 
 - name: Install XDG utility packages (RedHat via dnf CLI)
-  ansible.builtin.command: dnf install -y xdg-utils xdg-user-dirs
+  ansible.builtin.command: dnf install -y {{ essentials_packages_xdg | join(' ') }}
   when: ansible_facts['os_family'] == 'RedHat'
   register: dnf_install_essentials_xdg
   changed_when: "'Nothing to do' not in dnf_install_essentials_xdg.stdout"
@@ -51,7 +51,7 @@
     - essentials_enable_gnome | bool
 
 - name: Install GNOME tools packages (RedHat via dnf CLI)
-  ansible.builtin.command: dnf install -y gnome-system-monitor network-manager-applet gedit gedit-plugins
+  ansible.builtin.command: dnf install -y {{ essentials_packages_gnome_redhat | join(' ') }}
   when:
     - ansible_facts['os_family'] == 'RedHat'
     - essentials_enable_gnome | bool

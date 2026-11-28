@@ -6,6 +6,9 @@
   hosts: all
   become: true
   vars:
+    # Container safety: flatpak remote-add + install need a real system
+    # (bubblewrap/mounts); the flatpak package install itself stays.
+    spotify_enable_flatpak: false
     user_catalog:
       molecule_user:
         user_roles: {}
