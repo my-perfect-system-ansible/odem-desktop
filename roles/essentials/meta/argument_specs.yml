@@ -49,6 +49,7 @@ argument_specs:
         - firefox
         - evince
         - autorandr
+        - xset
         - picom
         - ddcutil
         description: Base desktop packages on RedHat/Fedora (no xcwd; firefox replaces firefox-esr)

@@ -28,6 +28,7 @@ essentials_packages_base_redhat:
   - firefox
   - evince
   - autorandr
+  - xset
   - picom
   - ddcutil
 
