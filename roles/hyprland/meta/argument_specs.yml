@@ -40,8 +40,8 @@ argument_specs:
       hyprland_copr:
         type: str
         required: false
-        default: solopasha/hyprland
-        description: COPR repo to enable on RedHat (official wiki recommendation)
+        default: nikromen/hyprland
+        description: COPR repo to enable on RedHat (the official wiki's solopasha/hyprland no longer builds fedora-45; nikromen/hyprland is an active ecosystem-only COPR)
       hyprland_packages_fedora:
         type: list
         required: false

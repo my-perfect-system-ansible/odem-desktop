@@ -17,9 +17,12 @@ hyprland_packages:
   - hyprland
 
 # Fedora: hyprland left the official repos (only hyprland-protocols and the
-# hypr* libs remain); the official wiki recommends the solopasha COPR,
-# which also ships the portal backend.
-hyprland_copr: solopasha/hyprland
+# hypr* libs remain). The official wiki's recommended solopasha/hyprland
+# COPR went stale — it no longer builds fedora-45 (rawhide only, dnf copr
+# enable fails with "Chroot not found"); nikromen/hyprland is an active,
+# ecosystem-only COPR (hyprland + portal backend + the aquamarine/hypr*
+# libs F45 main lacks) — verified building fedora-45-x86_64.
+hyprland_copr: nikromen/hyprland
 hyprland_packages_fedora:
   - hyprland
   - xdg-desktop-portal-hyprland
