@@ -1,7 +1,7 @@
 ---
 namespace: odem
 name: desktop
-version: 0.5.2
+version: 0.5.3
 readme: README.md
 authors:
   - foo <bar@baz.com>
@@ -13,6 +13,8 @@ tags:
   - desktop
   - x11
   - qtile
+  - hyprland
+  - wayland
   - rofi
   - firefox
   - dotfiles

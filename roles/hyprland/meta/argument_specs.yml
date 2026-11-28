@@ -1,0 +1,61 @@
+argument_specs:
+  main:
+    short_description: Install Hyprland Wayland compositor + per-user starter config
+    description:
+      - Debian installs hyprland from trixie-backports (the pocket is ensured by this role).
+      - Fedora installs hyprland from the solopasha COPR (the compositor left the official repos).
+      - Users opt in via user_roles.desktop_hyprland for the starter config deploy.
+    options:
+      hyprland_enable_backports:
+        type: bool
+        required: false
+        default: true
+        description: Ensure the trixie-backports apt pocket exists on Debian (container scenarios set false)
+      hyprland_enable_copr:
+        type: bool
+        required: false
+        default: true
+        description: Enable the hyprland COPR on RedHat (dnf copr enable)
+      hyprland_enable_config:
+        type: bool
+        required: false
+        default: true
+        description: Deploy the per-user starter config (~/.config/hypr)
+      hyprland_default_release:
+        type: str
+        required: false
+        default: trixie-backports
+        description: apt pocket to install hyprland_packages from on Debian
+      hyprland_backports_uri:
+        type: str
+        required: false
+        default: http://deb.debian.org/debian
+        description: URI of the Debian mirror backing the trixie-backports pocket
+      hyprland_packages:
+        type: list
+        required: false
+        default:
+          - hyprland
+        description: Debian package list (trixie-backports)
+      hyprland_copr:
+        type: str
+        required: false
+        default: solopasha/hyprland
+        description: COPR repo to enable on RedHat (official wiki recommendation)
+      hyprland_packages_fedora:
+        type: list
+        required: false
+        default:
+          - hyprland
+          - xdg-desktop-portal-hyprland
+        description: Fedora package list (from the COPR)
+      hyprland_config_src:
+        type: str
+        required: false
+        default: '{{ role_path }}/files/config/hypr/'
+        description: Role-relative source of the starter config
+      hyprland_config_dst:
+        type: str
+        required: false
+        default: .config/hypr
+        description: Home-relative destination for the starter config

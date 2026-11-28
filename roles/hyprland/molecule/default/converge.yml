@@ -1,0 +1,20 @@
+---
+# Minimal converge: invoke the role with default vars + a synthetic user
+# opted into exactly this role so the per-user config deploy runs. Container
+# safety: repo installs (backports pocket / COPR) are disabled; the config
+# deploy is repo-free and exercises the per-user path.
+
+- name: Converge
+  hosts: all
+  become: true
+  vars:
+    user_catalog:
+      molecule_user:
+        user_roles:
+          desktop_hyprland: true
+    user_list:
+      - name: molecule_user
+    hyprland_enable_backports: false
+    hyprland_enable_copr: false
+  roles:
+    - role: odem.desktop.hyprland

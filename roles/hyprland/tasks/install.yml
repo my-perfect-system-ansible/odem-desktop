@@ -1,0 +1,46 @@
+---
+# Hyprland — Debian: hyprland from trixie-backports (the pocket is ensured
+# here, mirroring odem.os.packages); Fedora: left the official repos (only
+# hyprland-protocols and the hypr* libs remain), installed from the official
+# wiki's recommended COPR via the dnf CLI.
+
+- name: Enable trixie-backports pocket (Debian)
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/trixie-backports.list
+    content: |
+      Types: deb
+      URIs: {{ hyprland_backports_uri }}
+      Suites: trixie-backports
+      Components: main
+      Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - hyprland_enable_backports | bool
+
+- name: Install hyprland packages (Debian, from trixie-backports)
+  ansible.builtin.package:
+    name: "{{ hyprland_packages }}"
+    state: present
+    default_release: "{{ hyprland_default_release }}"
+    update_cache: true
+  become: true
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Enable hyprland COPR (RedHat)
+  ansible.builtin.command:
+    cmd: dnf copr enable -y {{ hyprland_copr }}
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - hyprland_enable_copr | bool
+
+- name: Install hyprland packages (RedHat via dnf CLI)
+  ansible.builtin.command: dnf install -y {{ hyprland_packages_fedora | join(' ') }}
+  when: ansible_facts['os_family'] == 'RedHat'
+  register: dnf_install_hyprland
+  changed_when: "'Nothing to do' not in dnf_install_hyprland.stdout"
+  become: true

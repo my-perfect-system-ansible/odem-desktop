@@ -1,0 +1,19 @@
+---
+# Container prepare: the per-user config deploy chowns to molecule_user, so
+# the account must exist (the lazy identity guard does not create accounts).
+# Idempotent.
+
+- name: Prepare
+  hosts: all
+  become: true
+  tasks:
+    - name: Ensure admin group exists (user_default_admin_group default)
+      ansible.builtin.group:
+        name: admin
+        state: present
+
+    - name: Ensure molecule_user exists
+      ansible.builtin.user:
+        name: molecule_user
+        state: present
+        create_home: true

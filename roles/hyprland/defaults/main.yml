@@ -1,0 +1,31 @@
+---
+
+# Feature toggles — naming pattern: hyprland_enable_<feature>
+hyprland_enable_backports: true
+hyprland_enable_copr: true
+hyprland_enable_config: true
+
+# Regular configuration
+
+# Debian: hyprland ships only via trixie-backports (0.55.x), installed with
+# default_release so the pin never drifts into trixie main. xdg-desktop-
+# portal-hyprland is NOT in trixie main — add it via inventory override once
+# verified for your mirror (it is tracked in Debian since 1.5.0).
+hyprland_default_release: trixie-backports
+hyprland_backports_uri: http://deb.debian.org/debian
+hyprland_packages:
+  - hyprland
+
+# Fedora: hyprland left the official repos (only hyprland-protocols and the
+# hypr* libs remain); the official wiki recommends the solopasha COPR,
+# which also ships the portal backend.
+hyprland_copr: solopasha/hyprland
+hyprland_packages_fedora:
+  - hyprland
+  - xdg-desktop-portal-hyprland
+
+# Starter config, deployed per user opted into user_roles.desktop_hyprland.
+# No mps-desktop-hyprland repo yet — this role ships the starter; move the
+# config there once it exists, mirroring qtile/rofi.
+hyprland_config_src: "{{ role_path }}/files/config/hypr/"
+hyprland_config_dst: .config/hypr

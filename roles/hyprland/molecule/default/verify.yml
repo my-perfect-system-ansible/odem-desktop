@@ -1,0 +1,14 @@
+---
+# Lightweight verify for odem.desktop.hyprland: the starter config landed in
+# the synthetic user's ~/.config/hypr (repo installs are disabled in
+# containers — package presence is covered by install.yml on real hosts).
+
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Per-user hyprland config exists
+      ansible.builtin.stat:
+        path: /home/molecule_user/.config/hypr/hyprland.conf
+      register: hyprland_conf
+      failed_when: not hyprland_conf.stat.exists
