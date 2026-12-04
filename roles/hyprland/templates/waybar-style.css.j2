@@ -42,15 +42,18 @@ window#waybar {
 }
 
 /* --- launcher icons (waybar image# modules) ---
+   Hover = solid orange pill (user's final pick after live-testing every
+   candidate): a background tint is invisible on the transparent bar over
+   dark wallpaper; a padding inflate (box grows, neighbors nudge) works
+   but the user removed it again; true icon scaling is NOT achievable in
+   waybar — -gtk-icon-transform is a no-op on the module pixbufs, and
+   custom-module CSS background-image icons render but :hover
+   background-size does not reflow the bar.
    Selector gotcha (proven live with a pixel test): the module instance
    id is a GTK *class*, NOT part of the widget name — #image\#brave
-   matches NOTHING; the working form is #image.brave. Hover = padding
-   inflate (the box grows, neighbors nudge): the pixbuf icons themselves
-   cannot scale — -gtk-icon-transform is a no-op on them, and CSS
-   background-image icons render but :hover background-size does not
-   reflow the bar (user-tested, rejected). */
+   matches NOTHING; the working form is #image.brave. */
 {% for launcher in hyprland_bar_launchers %}#image.{{ launcher.name }}:hover{{ ", " if not loop.last }}{% endfor %}{
-    padding: 4px 10px;
+    background: {{ hyprland_bar_color_active }};
     border-radius: 6px;
 }
 
