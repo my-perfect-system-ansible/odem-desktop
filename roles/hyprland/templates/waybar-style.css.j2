@@ -7,8 +7,8 @@
 
 window#waybar {
     background: {{ hyprland_bar_color_bg }};
-    {% if hyprland_bar_position == 'bottom' %}border-top: 2px solid {{ hyprland_bar_color_accent }};{% else %}border-bottom: 2px solid {{ hyprland_bar_color_accent }};{% endif %}
-    color: {{ hyprland_bar_color_fg }};
+{% if hyprland_bar_enable_border | bool %}    {% if hyprland_bar_position == 'bottom' %}border-top: 2px solid {{ hyprland_bar_color_accent }};{% else %}border-bottom: 2px solid {{ hyprland_bar_color_accent }};{% endif %}
+{% endif %}    color: {{ hyprland_bar_color_fg }};
 }
 
 /* --- workspaces --- */

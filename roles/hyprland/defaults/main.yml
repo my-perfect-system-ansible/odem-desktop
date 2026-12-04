@@ -80,6 +80,7 @@ hyprland_config_dst: .config/hypr
 # accessories-text-editor.png). A leading ~/ in a launcher command
 # expands to the user's home at deploy time.
 hyprland_bar_position: bottom
+hyprland_bar_enable_border: false
 hyprland_bar_dst: .config/waybar
 hyprland_bar_height: 34
 hyprland_bar_icon_size: 24
@@ -89,7 +90,6 @@ hyprland_bar_icon_size: 24
 # The temperature module needs a hwmon path because this host has no
 # /sys/class/thermal zones (waybar reads the hwmon file directly).
 hyprland_enable_bar_hardware: true
-hyprland_bar_network_interface: enp6s0
 hyprland_bar_network_min_width: 175
 hyprland_bar_clock_format: "{:%Y-%m-%d %a %H:%M:%S}"
 hyprland_bar_workspaces:

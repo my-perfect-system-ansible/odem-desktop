@@ -99,7 +99,12 @@ argument_specs:
           - bottom
           - left
           - right
-        description: Screen edge the bar sits on; the accent border flips to the screen-facing side
+        description: Screen edge the bar sits on (the accent border, when enabled, flips to the screen-facing side)
+      hyprland_bar_enable_border:
+        type: bool
+        required: false
+        default: false
+        description: Accent border on the bar's screen-facing side — off by default since the transparent bar looks cleaner without it (the border was a holdover from the opaque white design)
       hyprland_bar_height:
         type: int
         required: false
