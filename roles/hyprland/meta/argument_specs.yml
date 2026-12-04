@@ -4,7 +4,7 @@ argument_specs:
     description:
       - Debian installs hyprland from trixie-backports (the pocket is ensured by this role).
       - Fedora installs hyprland from the nikromen/hyprland COPR (the compositor left the official repos).
-      - A waybar session bar is installed on both families and autostarted by the starter config.
+      - A waybar session bar is installed on both families and autostarted by the starter config; its config and mps theme deploy per opted-in user (hyprland_enable_bar_config).
       - Users opt in via user_roles.desktop_hyprland for the starter config deploy.
     options:
       hyprland_enable_backports:
@@ -80,6 +80,141 @@ argument_specs:
         required: false
         default: .config/hypr
         description: Home-relative destination for the starter config (hyprland.lua)
+      hyprland_enable_bar_config:
+        type: bool
+        required: false
+        default: true
+        description: Deploy the per-user waybar session-bar config + mps theme (~/.config/waybar), replacing the distro default /etc/xdg/waybar
+      hyprland_bar_dst:
+        type: str
+        required: false
+        default: .config/waybar
+        description: Home-relative destination for the waybar config (config.jsonc + style.css)
+      hyprland_bar_position:
+        type: str
+        required: false
+        default: bottom
+        choices:
+          - top
+          - bottom
+          - left
+          - right
+        description: Screen edge the bar sits on; the accent border flips to the screen-facing side
+      hyprland_bar_height:
+        type: int
+        required: false
+        default: 34
+        description: Bar height in px
+      hyprland_bar_icon_size:
+        type: int
+        required: false
+        default: 24
+        description: Launcher icon render size in px (waybar image# size)
+      hyprland_bar_clock_format:
+        type: str
+        required: false
+        default: "{:%Y-%m-%d %a %H:%M:%S}"
+        description: Clock format (qtile parity); the hover tooltip shows the waybar calendar
+      hyprland_bar_workspaces:
+        type: list
+        elements: int
+        required: false
+        default:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+          - 9
+          - 10
+        description: Workspaces always shown as clickable buttons (waybar persistent-workspaces) — always list explicit ids; the count shorthand auto-names from the next free Hyprland workspace id
+      hyprland_enable_bar_hardware:
+        type: bool
+        required: false
+        default: true
+        description: Hardware stats block on the bar right side (CPU/RAM/temperature/network utilization)
+      hyprland_bar_network_interface:
+        type: str
+        required: false
+        default: enp6s0
+        description: Network interface the bar's network module watches (HOST-SPECIFIC — override per host in host_vars)
+      hyprland_bar_temperature_hwmon:
+        type: str
+        required: false
+        default: /sys/class/hwmon/hwmon3/temp1_input
+        description: hwmon temp file the bar's temperature module reads (HOST-SPECIFIC — hive's AMD k10temp sits at hwmon3 and the host has no /sys/class/thermal zones; override per host in host_vars)
+      hyprland_bar_launchers:
+        default:
+          - name: brave
+            icon: /usr/share/icons/hicolor/128x128/apps/brave-browser.png
+            command: brave-browser
+          - name: firefox
+            icon: /usr/share/icons/hicolor/256x256/apps/firefox.png
+            command: firefox
+          - name: kitty
+            icon: /usr/share/icons/hicolor/256x256/apps/kitty.png
+            command: "~/.local/bin/launch_kitty.bash"
+          - name: thunar
+            icon: /usr/share/icons/hicolor/128x128/apps/org.xfce.thunar.png
+            command: thunar
+          - name: nvim
+            icon: /usr/share/icons/hicolor/128x128/apps/nvim.png
+            command: kitty nvim
+          - name: gedit
+            icon: /usr/share/icons/hicolor/256x256/apps/org.gnome.gedit.png
+            command: gedit
+          - name: evince
+            icon: /usr/share/icons/hicolor/scalable/apps/org.gnome.Evince.svg
+            command: evince
+        description: Launcher icon row (qtile widget.Image parity) — real app icons rendered by waybar image# modules; icon paths verified on Fedora 45, Debian hosts override per launcher (firefox-esr.png, gedit accessories-text-editor.png); a leading ~/ in command expands to the user's home at deploy time
+        suboptions:
+          name:
+            type: str
+            required: true
+            description: Waybar module instance name (image#<name>) and CSS id
+          icon:
+            type: str
+            required: false
+            default: ""
+            description: Path to the icon image (PNG/SVG) shown in the bar
+          command:
+            type: str
+            required: false
+            default: ""
+            description: Shell command spawned on click
+      hyprland_bar_color_bg:
+        type: str
+        required: false
+        default: "transparent"
+        description: Bar background — transparent by default (plain text, no glow); set an opaque rgba for a solid bar
+      hyprland_bar_color_fg:
+        type: str
+        required: false
+        default: "#263078"
+        description: Default text color
+      hyprland_bar_color_accent:
+        type: str
+        required: false
+        default: "#364098"
+        description: Accent color (bar border, workspace/launcher icons, clock background)
+      hyprland_bar_color_hover:
+        type: str
+        required: false
+        default: "rgba(54, 64, 152, 0.15)"
+        description: Workspace button hover background
+      hyprland_bar_color_active:
+        type: str
+        required: false
+        default: "#e25f3e"
+        description: Active workspace + launcher hover background
+      hyprland_bar_color_urgent:
+        type: str
+        required: false
+        default: "#934a1c"
+        description: Urgent workspace background
       hyprland_enable_input_rescan:
         type: bool
         required: false

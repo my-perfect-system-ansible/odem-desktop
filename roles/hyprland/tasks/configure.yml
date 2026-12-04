@@ -32,3 +32,54 @@
     - entity.state == 'present'
     - hyprland_enable_config | bool
   become: true
+
+- name: Ensure per-user waybar config directory exists
+  ansible.builtin.file:
+    path: "{{ entity.home }}/{{ hyprland_bar_dst }}"
+    state: directory
+    owner: "{{ entity.name }}"
+    group: "{{ entity.group | default(entity.name) }}"
+    mode: "0700"
+  loop: "{{ user_resolved }}"
+  loop_control:
+    loop_var: entity
+    label: "{{ entity.name }}"
+  when:
+    - entity.user_roles.desktop_hyprland | default(false)
+    - entity.state == 'present'
+    - hyprland_enable_bar_config | bool
+  become: true
+
+- name: Deploy per-user waybar config
+  ansible.builtin.template:
+    src: waybar.jsonc.j2
+    dest: "{{ entity.home }}/{{ hyprland_bar_dst }}/config.jsonc"
+    owner: "{{ entity.name }}"
+    group: "{{ entity.group | default(entity.name) }}"
+    mode: "0644"
+  loop: "{{ user_resolved }}"
+  loop_control:
+    loop_var: entity
+    label: "{{ entity.name }}"
+  when:
+    - entity.user_roles.desktop_hyprland | default(false)
+    - entity.state == 'present'
+    - hyprland_enable_bar_config | bool
+  become: true
+
+- name: Deploy per-user waybar style
+  ansible.builtin.template:
+    src: waybar-style.css.j2
+    dest: "{{ entity.home }}/{{ hyprland_bar_dst }}/style.css"
+    owner: "{{ entity.name }}"
+    group: "{{ entity.group | default(entity.name) }}"
+    mode: "0644"
+  loop: "{{ user_resolved }}"
+  loop_control:
+    loop_var: entity
+    label: "{{ entity.name }}"
+  when:
+    - entity.user_roles.desktop_hyprland | default(false)
+    - entity.state == 'present'
+    - hyprland_enable_bar_config | bool
+  become: true

@@ -1,0 +1,78 @@
+/* mps waybar theme — matches the rofi launcher palette */
+* {
+    font-family: JetBrainsMono Nerd Font;
+    font-size: 13px;
+    min-height: 0;
+}
+
+window#waybar {
+    background: {{ hyprland_bar_color_bg }};
+    {% if hyprland_bar_position == 'bottom' %}border-top: 2px solid {{ hyprland_bar_color_accent }};{% else %}border-bottom: 2px solid {{ hyprland_bar_color_accent }};{% endif %}
+    color: {{ hyprland_bar_color_fg }};
+}
+
+/* --- workspaces --- */
+#workspaces {
+    margin: 0 4px;
+}
+#workspaces button {
+    padding: 0 10px;
+    font-size: 11px;
+    margin: 4px 1px;
+    color: {{ hyprland_bar_color_accent }};
+    background: transparent;
+    border-radius: 6px;
+}
+#workspaces button:hover {
+    background: {{ hyprland_bar_color_hover }};
+}
+#workspaces button.active {
+    color: #ffffff;
+    background: {{ hyprland_bar_color_active }};
+}
+#workspaces button.urgent {
+    color: #ffffff;
+    background: {{ hyprland_bar_color_urgent }};
+}
+
+/* --- active window title --- */
+#window {
+    margin: 0 10px;
+    font-weight: bold;
+}
+
+/* --- launcher icons (waybar image# modules; the # in the widget name
+       must be escaped in GTK css selectors) --- */
+{% for launcher in hyprland_bar_launchers %}#image\#{{ launcher.name }}{{ ", " if not loop.last }}{% endfor %}{
+    padding: 2px 6px;
+    margin: 2px 0;
+    border-radius: 6px;
+}
+{% for launcher in hyprland_bar_launchers %}#image\#{{ launcher.name }}:hover{{ ", " if not loop.last }}{% endfor %}{
+    background: {{ hyprland_bar_color_hover }};
+}
+
+{% if hyprland_enable_bar_hardware | bool %}/* --- hardware stats --- */
+#cpu, #memory, #temperature, #network {
+    color: {{ hyprland_bar_color_accent }};
+    padding: 0 8px;
+    margin: 4px 0;
+    border-radius: 6px;
+}
+#temperature.critical {
+    color: #ffffff;
+    background: {{ hyprland_bar_color_active }};
+}
+
+{% endif %}/* --- tray + clock --- */
+#tray {
+    margin: 0 8px;
+}
+#clock {
+    color: #ffffff;
+    background: {{ hyprland_bar_color_accent }};
+    padding: 0 12px;
+    margin: 4px 8px;
+    border-radius: 6px;
+    font-weight: bold;
+}

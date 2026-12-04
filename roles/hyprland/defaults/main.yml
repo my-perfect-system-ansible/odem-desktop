@@ -69,3 +69,71 @@ hyprland_input_rescan_usb_ids: []
 # mps-desktop-hyprland repo yet — this role ships the starter; move it
 # there once it exists, mirroring qtile/rofi.
 hyprland_config_dst: .config/hypr
+
+# Session bar — waybar config + mps theme, deployed per user opted into
+# user_roles.desktop_hyprland (alongside the starter config; replaces the
+# distro default /etc/xdg/waybar): workspaces (click to switch), window
+# title, launcher icon row, tray, qtile-parity clock. Launchers render as
+# REAL app icons via waybar's image# module (qtile widget.Image parity —
+# system hicolor icons, not font glyphs). Paths verified on Fedora 45;
+# Debian hosts override per launcher (firefox-esr.png, gedit
+# accessories-text-editor.png). A leading ~/ in a launcher command
+# expands to the user's home at deploy time.
+hyprland_bar_position: bottom
+hyprland_bar_dst: .config/waybar
+hyprland_bar_height: 34
+hyprland_bar_icon_size: 24
+# Hardware stats block (CPU/RAM/temperature/network on the bar right side).
+# The two paths are HOST-SPECIFIC — defaults verified on hive (AMD k10temp
+# CPU hwmon at hwmon3, primary NIC enp6s0); override per host in host_vars.
+# The temperature module needs a hwmon path because this host has no
+# /sys/class/thermal zones (waybar reads the hwmon file directly).
+hyprland_enable_bar_hardware: true
+hyprland_bar_network_interface: enp6s0
+hyprland_bar_temperature_hwmon: /sys/class/hwmon/hwmon3/temp1_input
+hyprland_bar_clock_format: "{:%Y-%m-%d %a %H:%M:%S}"
+hyprland_bar_workspaces:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+hyprland_bar_launchers:
+  - name: brave
+    icon: /usr/share/icons/hicolor/128x128/apps/brave-browser.png
+    command: brave-browser
+  - name: firefox
+    icon: /usr/share/icons/hicolor/256x256/apps/firefox.png
+    command: firefox
+  - name: kitty
+    icon: /usr/share/icons/hicolor/256x256/apps/kitty.png
+    command: "~/.local/bin/launch_kitty.bash"
+  - name: thunar
+    icon: /usr/share/icons/hicolor/128x128/apps/org.xfce.thunar.png
+    command: thunar
+  - name: nvim
+    icon: /usr/share/icons/hicolor/128x128/apps/nvim.png
+    command: kitty nvim
+  - name: gedit
+    icon: /usr/share/icons/hicolor/256x256/apps/org.gnome.gedit.png
+    command: gedit
+  - name: evince
+    icon: /usr/share/icons/hicolor/scalable/apps/org.gnome.Evince.svg
+    command: evince
+
+# Bar theme — transparent bar over the wallpaper (user-approved); plain
+# text, NO glow/text-shadow (the user explicitly rejected a white glow —
+# invisible around white text, a dirty halo around blue). Hardware labels
+# use the workspace accent blue. Set bg to an opaque rgba for a solid bar
+# (the original mps rofi look: rgba(255,255,255,0.94)).
+hyprland_bar_color_bg: "transparent"
+hyprland_bar_color_fg: "#263078"
+hyprland_bar_color_accent: "#364098"
+hyprland_bar_color_hover: "rgba(54, 64, 152, 0.15)"
+hyprland_bar_color_active: "#e25f3e"
+hyprland_bar_color_urgent: "#934a1c"

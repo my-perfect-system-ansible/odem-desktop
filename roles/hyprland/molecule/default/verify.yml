@@ -13,6 +13,18 @@
       register: hyprland_conf
       failed_when: not hyprland_conf.stat.exists
 
+    - name: Per-user waybar config exists
+      ansible.builtin.stat:
+        path: /home/molecule_user/.config/waybar/config.jsonc
+      register: hyprland_bar_conf
+      failed_when: not hyprland_bar_conf.stat.exists
+
+    - name: Per-user waybar style exists
+      ansible.builtin.stat:
+        path: /home/molecule_user/.config/waybar/style.css
+      register: hyprland_bar_style
+      failed_when: not hyprland_bar_style.stat.exists
+
     - name: USB re-probe helper exists
       ansible.builtin.stat:
         path: /usr/local/bin/hyprland-usb-rescan

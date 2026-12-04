@@ -1,0 +1,55 @@
+{
+    "layer": "top",
+    "position": {{ hyprland_bar_position | tojson }},
+    "height": {{ hyprland_bar_height }},
+    "spacing": 2,
+    "modules-left": ["hyprland/workspaces"],
+    "modules-center": [{% for launcher in hyprland_bar_launchers %}{{ ("image#" ~ launcher.name) | tojson }}{{ ", " if not loop.last }}{% endfor %}],
+    "modules-right": [{% if hyprland_enable_bar_hardware | bool %}"cpu", "memory", "temperature", "network", {% endif %}"tray", "clock"],
+    "hyprland/workspaces": {
+        "format": "{name}",
+        "on-click": "activate",
+        "persistent-workspaces": {
+            "*": [{% for ws in hyprland_bar_workspaces %}{{ ws }}{{ ", " if not loop.last }}{% endfor %}]
+        }
+    },
+    {% if hyprland_enable_bar_hardware | bool %}"cpu": {
+        "format": "CPU {usage}%",
+        "tooltip": false,
+        "interval": 2
+    },
+    "memory": {
+        "format": "RAM {percentage}%",
+        "tooltip": false,
+        "interval": 2
+    },
+    "temperature": {
+        "hwmon-path": {{ hyprland_bar_temperature_hwmon | tojson }},
+        "format": "{temperatureC}°C",
+        "critical-threshold": 80,
+        "interval": 5,
+        "tooltip": false
+    },
+    "network": {
+        "interface": {{ hyprland_bar_network_interface | tojson }},
+        "format": "⇅ {bandwidthDownBits} {bandwidthUpBits}",
+        "format-disconnected": "⚠ off",
+        "format-linked": "⇅ {ifname}",
+        "tooltip": false,
+        "interval": 2
+    },
+    {% endif %}"tray": {
+        "spacing": 8,
+        "icon-size": 16
+    },
+    "clock": {
+        "format": {{ hyprland_bar_clock_format | tojson }},
+        "tooltip-format": "<tt><small>{calendar}</small></tt>"
+    }{% for launcher in hyprland_bar_launchers %},
+    {{ ("image#" ~ launcher.name) | tojson }}: {
+        "path": {{ launcher.icon | tojson }},
+        "size": {{ hyprland_bar_icon_size }},
+        "tooltip": false,
+        "on-click": {{ (launcher.command | regex_replace('^~/', entity.home ~ '/')) | tojson }}
+    }{% endfor %}
+}

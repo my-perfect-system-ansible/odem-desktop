@@ -88,8 +88,8 @@ hl.window_rule({ match = { class = "(?i).*mps-drop-log.*" }, workspace = "specia
 hl.window_rule({ match = { class = "(?i).*mps-drop-kmsg.*" }, workspace = "special:kmsg", float = true })
 hl.window_rule({ match = { class = "(?i).*mps-drop-journal.*" }, workspace = "special:journal", float = true })
 
--- Autostart — session bar (workspaces, clock, tray) from the distro
--- default waybar config (/etc/xdg/waybar).
+-- Autostart — session bar (workspaces, launcher row, tray, clock); the
+-- waybar config + mps theme deploy per user with this role.
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
 end)
