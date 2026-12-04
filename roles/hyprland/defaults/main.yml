@@ -90,6 +90,8 @@ hyprland_bar_icon_size: 24
 # The temperature module needs a hwmon path because this host has no
 # /sys/class/thermal zones (waybar reads the hwmon file directly).
 hyprland_enable_bar_hardware: true
+hyprland_bar_network_interface: enp6s0
+hyprland_bar_temperature_hwmon: /sys/class/hwmon/hwmon3/temp1_input
 hyprland_bar_network_min_width: 175
 hyprland_bar_clock_format: "{:%Y-%m-%d %a %H:%M:%S}"
 hyprland_bar_workspaces:
@@ -103,6 +105,33 @@ hyprland_bar_workspaces:
   - 8
   - 9
   - 10
+
+# Workspace button glyphs + tooltips (Nerd Font; requires the
+# odem.terminal.fonts font). Icons replace the button numbers; tooltips
+# carry the workspace purpose on hover, derived from the app→workspace
+# window rules (workspace 10 has none yet — plain circle + number).
+hyprland_bar_workspace_icons:
+  "1": "\uF120"      # terminal
+  "2": "\uF07B"      # files
+  "3": "\uF268"      # browser
+  "4": "\uF108"      # vms
+  "5": "\uF080"      # sysmon
+  "6": "\uF1E6"      # lmstudio
+  "7": "\uF086"      # comms
+  "8": "\uF11B"      # games
+  "9": "\uF001"      # spotify
+  "default": "\uF111"
+hyprland_bar_workspaces_tooltips:
+  "1": "terminal"
+  "2": "files"
+  "3": "browser"
+  "4": "vms"
+  "5": "sysmon"
+  "6": "lmstudio"
+  "7": "comms"
+  "8": "games"
+  "9": "spotify"
+  "default": "{name}"
 hyprland_bar_launchers:
   - name: brave
     icon: /usr/share/icons/hicolor/128x128/apps/brave-browser.png
@@ -134,8 +163,8 @@ hyprland_bar_launchers:
 hyprland_bar_color_bg: "transparent"
 hyprland_bar_color_fg: "#263078"
 hyprland_bar_color_accent: "#364098"
-hyprland_bar_color_hover: "rgba(100, 160, 255, 0.25)"
+hyprland_bar_color_hover: "rgba(100, 160, 255, 0.06)"
 hyprland_bar_color_active: "#e25f3e"
-hyprland_bar_color_workspace_active: "rgba(100, 160, 255, 0.45)"
+hyprland_bar_color_workspace_active: "rgba(100, 160, 255, 0.12)"
 hyprland_bar_color_urgent: "#934a1c"
 hyprland_bar_color_launcher_hover: "rgba(100, 160, 255, 0.25)"

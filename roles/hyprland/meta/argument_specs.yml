@@ -136,6 +136,36 @@ argument_specs:
           - 9
           - 10
         description: Workspaces always shown as clickable buttons (waybar persistent-workspaces) — always list explicit ids; the count shorthand auto-names from the next free Hyprland workspace id
+      hyprland_bar_workspace_icons:
+        type: dict
+        required: false
+        default:
+          "1": "\uF120"
+          "2": "\uF07B"
+          "3": "\uF268"
+          "4": "\uF108"
+          "5": "\uF080"
+          "6": "\uF1E6"
+          "7": "\uF086"
+          "8": "\uF11B"
+          "9": "\uF001"
+          "default": "\uF111"
+        description: Nerd Font glyphs shown instead of numbers on the workspace buttons (keyed by workspace id, default fallback; empty dict reverts to numbers) — terminal/files/browser/vms/sysmon/lmstudio/comms/games/spotify, derived from the app-to-workspace window rules
+      hyprland_bar_workspaces_tooltips:
+        type: dict
+        required: false
+        default:
+          "1": "terminal"
+          "2": "files"
+          "3": "browser"
+          "4": "vms"
+          "5": "sysmon"
+          "6": "lmstudio"
+          "7": "comms"
+          "8": "games"
+          "9": "spotify"
+          "default": "{name}"
+        description: Workspace button hover tooltips — each workspace's purpose (the default tooltip dumps raw window titles; the purpose labels come from the config's app-to-workspace rules; the default key falls back to the workspace number)
       hyprland_enable_bar_hardware:
         type: bool
         required: false
@@ -213,8 +243,8 @@ argument_specs:
       hyprland_bar_color_hover:
         type: str
         required: false
-        default: "rgba(100, 160, 255, 0.25)"
-        description: Workspace button hover background — translucent light blue, same as the launcher pill
+        default: "rgba(100, 160, 255, 0.06)"
+        description: Workspace button hover background — translucent light blue, fainter than the launcher pill per user preference
       hyprland_bar_color_active:
         type: str
         required: false
@@ -223,7 +253,7 @@ argument_specs:
       hyprland_bar_color_workspace_active:
         type: str
         required: false
-        default: "rgba(100, 160, 255, 0.45)"
+        default: "rgba(100, 160, 255, 0.12)"
         description: Active workspace button background — the same light blue as hover but denser, so the current workspace reads stronger than a passing hover
       hyprland_bar_color_urgent:
         type: str

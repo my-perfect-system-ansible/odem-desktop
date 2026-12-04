@@ -7,11 +7,13 @@
     "modules-center": [{% for launcher in hyprland_bar_launchers %}{{ ("image#" ~ launcher.name) | tojson }}{{ ", " if not loop.last }}{% endfor %}],
     "modules-right": [{% if hyprland_enable_bar_hardware | bool %}"cpu", "memory", "temperature", "network", {% endif %}"tray", "clock"],
     "hyprland/workspaces": {
-        "format": "{name}",
+        "format": {{ ('{icon}' if hyprland_bar_workspace_icons else '{name}') | tojson }},
         "on-click": "activate",
         "persistent-workspaces": {
             "*": [{% for ws in hyprland_bar_workspaces %}{{ ws }}{{ ", " if not loop.last }}{% endfor %}]
-        }
+        }{% if hyprland_bar_workspace_icons %},
+        "format-icons": {{ hyprland_bar_workspace_icons | tojson }}{% endif %}{% if hyprland_bar_workspaces_tooltips %},
+        "tooltips": {{ hyprland_bar_workspaces_tooltips | tojson }}{% endif %}
     },
     {% if hyprland_enable_bar_hardware | bool %}"cpu": {
         "format": "CPU {usage}%",
