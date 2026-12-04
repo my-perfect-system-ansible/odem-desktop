@@ -28,7 +28,18 @@
     default_release: "{{ hyprland_default_release }}"
     update_cache: true
   become: true
-  when: ansible_facts['os_family'] == 'Debian'
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - hyprland_enable_backports | bool
+
+- name: Install bar packages (Debian)
+  ansible.builtin.package:
+    name: "{{ hyprland_packages_bar }}"
+    state: present
+  become: true
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - hyprland_packages_bar | length > 0
 
 - name: Enable hyprland COPR (RedHat)
   ansible.builtin.command:
@@ -38,9 +49,11 @@
     - ansible_facts['os_family'] == 'RedHat'
     - hyprland_enable_copr | bool
 
-- name: Install hyprland packages (RedHat via dnf CLI)
-  ansible.builtin.command: dnf install -y {{ hyprland_packages_fedora | join(' ') }}
-  when: ansible_facts['os_family'] == 'RedHat'
+- name: Install hyprland + bar packages (RedHat via dnf CLI)
+  ansible.builtin.command: dnf install -y {{ (hyprland_packages_fedora + hyprland_packages_bar) | join(' ') }}
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - hyprland_enable_copr | bool
   register: dnf_install_hyprland
   changed_when: "'Nothing to do' not in dnf_install_hyprland.stdout"
   become: true

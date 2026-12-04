@@ -1,0 +1,41 @@
+---
+# Input rescue — Hyprland's startup libinput enumeration can miss USB input
+# devices that settle late behind USB-C docks (observed with the Lenovo
+# USB-C Dock Gen2: fresh logins start frozen until the dock cable is
+# replugged; the replug uevents make libinput pick the devices up). The
+# role ships the automated replug: a root helper that unbinds/rebinds the
+# configured USB devices plus a sudoers drop-in so opted-in users can
+# trigger it from their session autostart (starter config, ~5s in).
+# Inert unless hyprland_input_rescan_usb_ids is set per host.
+
+- name: Deploy USB re-probe helper
+  ansible.builtin.template:
+    src: hyprland-usb-rescan.bash.j2
+    dest: /usr/local/bin/hyprland-usb-rescan
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+  when:
+    - hyprland_enable_input_rescan | bool
+    - hyprland_input_rescan_usb_ids | length > 0
+
+- name: Deploy sudoers drop-in for the USB re-probe helper
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/99-odem-hyprland-rescan
+    content: |
+      # Managed by odem.desktop.hyprland — USB input rescue at Hyprland
+      # login: opted-in users may run the re-probe helper passwordless.
+      {% for entity in user_resolved %}
+      {% if entity.state == 'present' and entity.user_roles.desktop_hyprland | default(false) %}
+      {{ entity.name }} ALL=(root) NOPASSWD: /usr/local/bin/hyprland-usb-rescan
+      {% endif %}
+      {% endfor %}
+    owner: root
+    group: root
+    mode: "0440"
+    validate: visudo -cf %s
+  become: true
+  when:
+    - hyprland_enable_input_rescan | bool
+    - hyprland_input_rescan_usb_ids | length > 0

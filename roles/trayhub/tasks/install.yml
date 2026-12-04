@@ -55,6 +55,45 @@
     - trayhub_repo_dir.stat.exists
     - trayhub_git_dir.stat.exists
 
+- name: Ensure some-random-tools repo base directory exists
+  ansible.builtin.file:
+    path: "{{ trayhub_gdbrpc_repo_dest | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0777"
+  become: true
+  when: trayhub_enable_gdbrpc | bool
+
+- name: Check if gdbrpc repository exists
+  ansible.builtin.stat:
+    path: "{{ trayhub_gdbrpc_repo_dest }}"
+  register: trayhub_gdbrpc_repo_dir
+  when: trayhub_enable_gdbrpc | bool
+
+- name: Clone gdbrpc repository
+  ansible.builtin.git:
+    repo: "{{ trayhub_gdbrpc_repo_url }}"
+    dest: "{{ trayhub_gdbrpc_repo_dest }}"
+    version: "{{ trayhub_gdbrpc_repo_version }}"
+    force: true
+  become: true
+  when:
+    - trayhub_enable_gdbrpc | bool
+    - not trayhub_gdbrpc_repo_dir.stat.exists
+
+- name: Pull gdbrpc repository
+  ansible.builtin.git:
+    repo: "{{ trayhub_gdbrpc_repo_url }}"
+    dest: "{{ trayhub_gdbrpc_repo_dest }}"
+    version: "{{ trayhub_gdbrpc_repo_version }}"
+    force: true
+    update: true
+  become: true
+  when:
+    - trayhub_enable_gdbrpc | bool
+    - trayhub_gdbrpc_repo_dir.stat.exists
+
 - name: Install PyQt6 runtime (Debian)
   ansible.builtin.package:
     name: "{{ trayhub_packages }}"

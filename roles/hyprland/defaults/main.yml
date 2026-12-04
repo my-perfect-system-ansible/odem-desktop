@@ -27,8 +27,45 @@ hyprland_packages_fedora:
   - hyprland
   - xdg-desktop-portal-hyprland
 
+# Session extras — installed host-wide on both families (Debian main repo,
+# Fedora dnf): waybar session bar (workspaces, clock, tray from the distro
+# default config /etc/xdg/waybar); grim+slurp for the screenshot bind (grim
+# captures, slurp selects: drag = region, click = whole monitor); sysstat
+# (iostat) and iftop for the SUPER+F5/F6 disk/network monitor dropdowns.
+hyprland_packages_bar:
+  - waybar
+  - grim
+  - slurp
+  - sysstat
+  - iftop
+
+# Keyboard — Hyprland does NOT inherit the system X11 keyboard
+# (/etc/X11/xorg.conf.d/00-keyboard.conf from odem.os.settings); mirror the
+# system layout here (see localectl). Defaults keep the upstream us layout.
+hyprland_kb_layout: us
+hyprland_kb_variant: ""
+hyprland_kb_options: ""
+
+# Input rescue — Hyprland's startup libinput scan can miss USB input
+# devices that settle late behind USB-C docks (observed with the Lenovo
+# USB-C Dock Gen2: fresh logins start with keyboard and mouse dead until
+# the dock cable is replugged; the replug uevents make libinput pick them
+# up). The role deploys a root helper (/usr/local/bin/hyprland-usb-rescan)
+# that unbinds/rebinds the configured USB devices — the automated replug —
+# and a sudoers drop-in (/etc/sudoers.d/99-odem-hyprland-rescan) so
+# opted-in users can run it passwordless from the starter config
+# autostart. Inert unless USB ids are configured per host.
+hyprland_enable_input_rescan: true
+
+# USB devices to re-probe ~5s into every Hyprland session, as
+# vendor:product pairs (e.g. the dock's upstream hub). Empty = feature is
+# inert: no helper, no sudoers drop-in, no autostart call.
+hyprland_input_rescan_usb_ids: []
+
 # Starter config, deployed per user opted into user_roles.desktop_hyprland.
-# No mps-desktop-hyprland repo yet — this role ships the starter; move the
-# config there once it exists, mirroring qtile/rofi.
-hyprland_config_src: "{{ role_path }}/files/config/hypr/"
+# Hyprland 0.57 loads the Lua config (hyprland.lua); the legacy
+# hyprland.conf is not read by this build — the starter is a template
+# (templates/hyprland.lua.j2) so the keyboard vars above apply. No
+# mps-desktop-hyprland repo yet — this role ships the starter; move it
+# there once it exists, mirroring qtile/rofi.
 hyprland_config_dst: .config/hypr

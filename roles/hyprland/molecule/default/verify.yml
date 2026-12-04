@@ -9,6 +9,18 @@
   tasks:
     - name: Per-user hyprland config exists
       ansible.builtin.stat:
-        path: /home/molecule_user/.config/hypr/hyprland.conf
+        path: /home/molecule_user/.config/hypr/hyprland.lua
       register: hyprland_conf
       failed_when: not hyprland_conf.stat.exists
+
+    - name: USB re-probe helper exists
+      ansible.builtin.stat:
+        path: /usr/local/bin/hyprland-usb-rescan
+      register: hyprland_rescan_helper
+      failed_when: not hyprland_rescan_helper.stat.exists
+
+    - name: Sudoers drop-in for the helper exists
+      ansible.builtin.stat:
+        path: /etc/sudoers.d/99-odem-hyprland-rescan
+      register: hyprland_rescan_sudoers
+      failed_when: not hyprland_rescan_sudoers.stat.exists

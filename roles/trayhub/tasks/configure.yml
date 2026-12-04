@@ -16,3 +16,37 @@
   when:
     - entity.user_roles.desktop_trayhub | default(false)
     - entity.state == 'present'
+
+- name: Run gdbrpc installer per user
+  ansible.builtin.command:
+    cmd: >-
+      sudo -u {{ entity.name }} /bin/bash -c
+      'HOME={{ entity.home }} {{ trayhub_gdbrpc_repo_dest }}/install.sh'
+  register: trayhub_gdbrpc_install
+  changed_when: true
+  loop: "{{ user_resolved }}"
+  loop_control:
+    loop_var: entity
+    label: "{{ entity.name }}"
+  when:
+    - entity.user_roles.desktop_trayhub | default(false)
+    - entity.state == 'present'
+    - trayhub_enable_gdbrpc | bool
+
+- name: Deploy gdbrpc dashboard plugin per user
+  ansible.builtin.copy:
+    src: "{{ trayhub_repo_dest }}/user_plugins/gdbrpc_dashboard.py"
+    dest: "{{ entity.home }}/.config/mps-trayhub/plugins/gdbrpc_dashboard.py"
+    owner: "{{ entity.name }}"
+    group: "{{ entity.group | default(entity.name) }}"
+    mode: "0644"
+    remote_src: true
+  become: true
+  loop: "{{ user_resolved }}"
+  loop_control:
+    loop_var: entity
+    label: "{{ entity.name }}"
+  when:
+    - entity.user_roles.desktop_trayhub | default(false)
+    - entity.state == 'present'
+    - trayhub_enable_gdbrpc | bool

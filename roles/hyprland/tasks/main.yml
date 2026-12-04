@@ -11,3 +11,6 @@
 
 - name: Deploy per-user hyprland config
   ansible.builtin.include_tasks: configure.yml
+
+- name: Rescue USB input devices behind docks
+  ansible.builtin.include_tasks: input_rescan.yml

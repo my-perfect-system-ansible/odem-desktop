@@ -9,6 +9,7 @@ user_default_repo_dir_mps: /srv/repo/github/my-perfect-system/mps
 # Feature toggles — naming pattern: trayhub_enable_<feature>
 trayhub_enable_packages: true
 trayhub_enable_rofi: true
+trayhub_enable_gdbrpc: true
 
 # Regular configuration
 
@@ -21,3 +22,11 @@ trayhub_repo_version: main
 # PyQt6 runtime (same package name on Debian and Fedora).
 trayhub_packages:
   - python3-pyqt6
+
+# gdbrpc — the trayhub repo ships the gdbrpc_dashboard user plugin, which
+# imports the gdbrpc package via ~/.config/gdbrpc/.env (GDBRPC_SITE_PACKAGES,
+# written by gdbrpc's own install.sh). Different org from the mps tree, so
+# it is cloned beside it under /srv/repo/github/some-random-tools/.
+trayhub_gdbrpc_repo_url: https://github.com/some-random-tools/gdbrpc.git
+trayhub_gdbrpc_repo_dest: /srv/repo/github/some-random-tools/gdbrpc
+trayhub_gdbrpc_repo_version: main

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Managed by odem.desktop.hyprland — USB re-probe helper (input rescue).
+# Deauthorizes and reauthorizes the USB devices configured in
+# hyprland_input_rescan_usb_ids (vendor:product pairs) — a true
+# usb_disconnect and fresh enumeration, the software equivalent of
+# unplugging and replugging them. Forces remove/add uevents so compositors
+# (libinput udev monitor) re-enumerate input devices their startup scan
+# missed. Observed with USB-C docks whose input devices settle late: fresh
+# Hyprland logins start with keyboard and mouse dead until the dock cable
+# is replugged. (Driver-level unbind/bind is NOT equivalent — the running
+# compositor only re-added 1 of 9 devices in testing.)
+set +e
+ids="{{ hyprland_input_rescan_usb_ids | join(' ') }}"
+[ -n "$ids" ] || exit 0
+for id in $ids; do
+    for dev in /sys/bus/usb/devices/*; do
+        [ -f "$dev/idVendor" ] || continue
+        cur="$(<"$dev/idVendor"):$(<"$dev/idProduct")"
+        [ "$cur" = "$id" ] || continue
+        name="${dev##*/}"
+        echo "hyprland-usb-rescan: re-probing $name ($id)" >&2
+        echo 0 > "$dev/authorized" 2>/dev/null
+        sleep 1
+        echo 1 > "$dev/authorized" 2>/dev/null
+        sleep 2
+    done
+done
+exit 0

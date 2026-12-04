@@ -13,6 +13,18 @@ argument_specs:
         default: true
         description: Let the repo installer wire the rofi launcher/config/theme
           (MPS_TRAYHUB_ENABLE_ROFI)
+      trayhub_enable_gdbrpc:
+        type: bool
+        required: false
+        default: true
+        description: Clone the gdbrpc repo, run its install.sh per user, and
+          deploy the gdbrpc_dashboard plugin from the trayhub repo's
+          user_plugins/ into ~/.config/mps-trayhub/plugins/ — the installed
+          instance only seeds example_status.py, so without this task the
+          plugin is absent and the dashboard has no gdbrpc view. The plugin
+          imports the gdbrpc package via ~/.config/gdbrpc/.env
+          (GDBRPC_SITE_PACKAGES); with neither install present it crashes
+          the dashboard (ModuleNotFoundError)
       trayhub_repo_url:
         type: str
         required: false
@@ -28,6 +40,23 @@ argument_specs:
         required: false
         default: main
         description: Git ref (tag/branch) of our trayhub app repo to clone
+      trayhub_gdbrpc_repo_url:
+        type: str
+        required: false
+        default: https://github.com/some-random-tools/gdbrpc.git
+        description: Git URL of the gdbrpc repo (dependency of the shipped
+          gdbrpc_dashboard plugin)
+      trayhub_gdbrpc_repo_dest:
+        type: str
+        required: false
+        default: /srv/repo/github/some-random-tools/gdbrpc
+        description: Clone destination of the gdbrpc repo (different org —
+          lives beside the mps tree under /srv/repo/github)
+      trayhub_gdbrpc_repo_version:
+        type: str
+        required: false
+        default: main
+        description: Git ref (tag/branch) of the gdbrpc repo to clone
       trayhub_packages:
         type: list
         required: false

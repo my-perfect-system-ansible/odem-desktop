@@ -16,5 +16,8 @@
       - name: molecule_user
     hyprland_enable_backports: false
     hyprland_enable_copr: false
+    hyprland_input_rescan_usb_ids:
+      - "1532:0067"
+      - "1b1c:1b2d"
   roles:
     - role: odem.desktop.hyprland

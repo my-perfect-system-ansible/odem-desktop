@@ -17,13 +17,12 @@
   become: true
 
 - name: Deploy per-user hyprland starter config
-  ansible.builtin.copy:
-    src: "{{ hyprland_config_src }}"
-    dest: "{{ entity.home }}/{{ hyprland_config_dst }}/"
+  ansible.builtin.template:
+    src: hyprland.lua.j2
+    dest: "{{ entity.home }}/{{ hyprland_config_dst }}/hyprland.lua"
     owner: "{{ entity.name }}"
     group: "{{ entity.group | default(entity.name) }}"
     mode: "0644"
-    directory_mode: "0700"
   loop: "{{ user_resolved }}"
   loop_control:
     loop_var: entity

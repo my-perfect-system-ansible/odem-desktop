@@ -6,6 +6,8 @@
   hosts: all
   become: true
   vars:
+    # gdbrpc install.sh (venv + pip) is not container-safe
+    trayhub_enable_gdbrpc: false
     user_catalog:
       molecule_user:
         user_roles:

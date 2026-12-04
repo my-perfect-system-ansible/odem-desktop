@@ -3,19 +3,20 @@ argument_specs:
     short_description: Install Hyprland Wayland compositor + per-user starter config
     description:
       - Debian installs hyprland from trixie-backports (the pocket is ensured by this role).
-      - Fedora installs hyprland from the solopasha COPR (the compositor left the official repos).
+      - Fedora installs hyprland from the nikromen/hyprland COPR (the compositor left the official repos).
+      - A waybar session bar is installed on both families and autostarted by the starter config.
       - Users opt in via user_roles.desktop_hyprland for the starter config deploy.
     options:
       hyprland_enable_backports:
         type: bool
         required: false
         default: true
-        description: Ensure the trixie-backports apt pocket exists on Debian (container scenarios set false)
+        description: Ensure the trixie-backports apt pocket on Debian and install hyprland_packages from it (container scenarios set false)
       hyprland_enable_copr:
         type: bool
         required: false
         default: true
-        description: Enable the hyprland COPR on RedHat (dnf copr enable)
+        description: Enable the hyprland COPR on RedHat and install hyprland_packages_fedora via the dnf CLI (container scenarios set false)
       hyprland_enable_config:
         type: bool
         required: false
@@ -49,13 +50,44 @@ argument_specs:
           - hyprland
           - xdg-desktop-portal-hyprland
         description: Fedora package list (from the COPR)
-      hyprland_config_src:
+      hyprland_packages_bar:
+        type: list
+        required: false
+        default:
+          - waybar
+          - grim
+          - slurp
+          - sysstat
+          - iftop
+        description: Session extras installed on both families (Debian main repo / Fedora dnf) — waybar bar (autostarted by the starter config, distro default /etc/xdg/waybar), grim+slurp for the screenshot bind (capture + region selection), sysstat (iostat) and iftop for the SUPER+F5/F6 disk/network monitor dropdowns
+      hyprland_kb_layout:
         type: str
         required: false
-        default: '{{ role_path }}/files/config/hypr/'
-        description: Role-relative source of the starter config
+        default: us
+        description: XKB keyboard layout for the Wayland session (Hyprland does not inherit the system X11 keyboard; mirror localectl per host)
+      hyprland_kb_variant:
+        type: str
+        required: false
+        default: ""
+        description: XKB keyboard variant
+      hyprland_kb_options:
+        type: str
+        required: false
+        default: ""
+        description: XKB keyboard options
       hyprland_config_dst:
         type: str
         required: false
         default: .config/hypr
-        description: Home-relative destination for the starter config
+        description: Home-relative destination for the starter config (hyprland.lua)
+      hyprland_enable_input_rescan:
+        type: bool
+        required: false
+        default: true
+        description: USB input rescue — deploy the hyprland-usb-rescan helper plus its sudoers drop-in and trigger it from the starter config autostart (inert unless hyprland_input_rescan_usb_ids is set)
+      hyprland_input_rescan_usb_ids:
+        type: list
+        elements: str
+        required: false
+        default: []
+        description: USB devices (vendor:product) the helper unbinds/rebinds ~5s into every Hyprland session — the automated dock-cable replug

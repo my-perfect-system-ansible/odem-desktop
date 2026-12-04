@@ -31,6 +31,8 @@ essentials_packages_base_redhat:
   - xset
   - picom
   - ddcutil
+  - slurp
+  - grim
 
 # RedHat/Fedora sound + GNOME + XDG lists (xdg list identical per family)
 essentials_packages_sound_redhat:
