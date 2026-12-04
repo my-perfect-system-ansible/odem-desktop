@@ -28,7 +28,7 @@ window#waybar {
 }
 #workspaces button.active {
     color: #ffffff;
-    background: {{ hyprland_bar_color_active }};
+    background: {{ hyprland_bar_color_workspace_active }};
 }
 #workspaces button.urgent {
     color: #ffffff;
@@ -53,7 +53,7 @@ window#waybar {
    id is a GTK *class*, NOT part of the widget name — #image\#brave
    matches NOTHING; the working form is #image.brave. */
 {% for launcher in hyprland_bar_launchers %}#image.{{ launcher.name }}:hover{{ ", " if not loop.last }}{% endfor %}{
-    background: {{ hyprland_bar_color_active }};
+    background: {{ hyprland_bar_color_launcher_hover }};
     border-radius: 6px;
 }
 

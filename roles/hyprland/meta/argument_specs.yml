@@ -213,18 +213,28 @@ argument_specs:
       hyprland_bar_color_hover:
         type: str
         required: false
-        default: "rgba(54, 64, 152, 0.15)"
-        description: Workspace button hover background
+        default: "rgba(100, 160, 255, 0.25)"
+        description: Workspace button hover background — translucent light blue, same as the launcher pill
       hyprland_bar_color_active:
         type: str
         required: false
         default: "#e25f3e"
-        description: Active workspace + launcher hover background
+        description: Temperature critical background (80°C+ alarm flash)
+      hyprland_bar_color_workspace_active:
+        type: str
+        required: false
+        default: "rgba(100, 160, 255, 0.45)"
+        description: Active workspace button background — the same light blue as hover but denser, so the current workspace reads stronger than a passing hover
       hyprland_bar_color_urgent:
         type: str
         required: false
         default: "#934a1c"
         description: Urgent workspace background
+      hyprland_bar_color_launcher_hover:
+        type: str
+        required: false
+        default: "rgba(100, 160, 255, 0.25)"
+        description: Launcher icon hover pill — translucent light blue (the user's final pick, visible on the transparent bar without a loud flash)
       hyprland_enable_input_rescan:
         type: bool
         required: false
