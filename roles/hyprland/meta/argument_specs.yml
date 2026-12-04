@@ -240,21 +240,11 @@ argument_specs:
         required: false
         default: "#364098"
         description: Accent color (bar border, workspace/launcher icons, clock background)
-      hyprland_bar_color_hover:
-        type: str
-        required: false
-        default: "rgba(100, 160, 255, 0.06)"
-        description: Workspace button hover background — translucent light blue, fainter than the launcher pill per user preference
       hyprland_bar_color_active:
         type: str
         required: false
         default: "#e25f3e"
         description: Temperature critical background (80°C+ alarm flash)
-      hyprland_bar_color_workspace_active:
-        type: str
-        required: false
-        default: "rgba(100, 160, 255, 0.12)"
-        description: Active workspace button background — the same light blue as hover but denser, so the current workspace reads stronger than a passing hover
       hyprland_bar_color_urgent:
         type: str
         required: false
