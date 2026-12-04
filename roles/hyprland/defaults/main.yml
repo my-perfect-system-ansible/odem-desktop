@@ -90,7 +90,7 @@ hyprland_bar_icon_size: 24
 # /sys/class/thermal zones (waybar reads the hwmon file directly).
 hyprland_enable_bar_hardware: true
 hyprland_bar_network_interface: enp6s0
-hyprland_bar_temperature_hwmon: /sys/class/hwmon/hwmon3/temp1_input
+hyprland_bar_network_min_width: 175
 hyprland_bar_clock_format: "{:%Y-%m-%d %a %H:%M:%S}"
 hyprland_bar_workspaces:
   - 1

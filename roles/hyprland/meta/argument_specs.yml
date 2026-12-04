@@ -141,6 +141,11 @@ argument_specs:
         required: false
         default: enp6s0
         description: Network interface the bar's network module watches (HOST-SPECIFIC — override per host in host_vars)
+      hyprland_bar_network_min_width:
+        type: int
+        required: false
+        default: 175
+        description: Fixed minimum width (px) of the network widget — bandwidth strings vary in length every update ("0 B/s" to "10.24Gb/s"), which shifts the tray/clock layout back and forth; the floor keeps the bar still (size it to the NIC's peak string, 175 fits ~10GbE)
       hyprland_bar_temperature_hwmon:
         type: str
         required: false
