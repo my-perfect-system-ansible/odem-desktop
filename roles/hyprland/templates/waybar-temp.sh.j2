@@ -1,0 +1,4 @@
+#!/bin/sh
+[ -f "$HOME/.cache/waybar/expand" ] || exit 0
+v=$(cat {{ hyprland_bar_temperature_hwmon }})
+[ -n "$v" ] && printf '\uF2C9 %d°C\n' $(( v / 1000 ))

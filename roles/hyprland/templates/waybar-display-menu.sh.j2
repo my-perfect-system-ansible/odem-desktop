@@ -1,0 +1,17 @@
+#!/bin/sh
+# Display-mode picker (omarchy Display-widget parity): rofi menu over the
+# monitors, then over the chosen monitor's EDID modes. Applies via a
+# socket-dispatched hl.monitor() call — `hyprctl output` is a silent no-op
+# in this Hyprland build (returns ok, changes nothing); the Lua-object
+# form works. Scale is preserved from the monitor's current setting.
+# The rofi launcher theme comes from the mps rofi config
+# (~/.config/rofi/themes/rofi-boot-launcher.rasi, deployed by
+# odem.desktop.rofi); modes come from the monitor itself — EDID-safe.
+MONS=$(hyprctl monitors -j)
+PICK=$(printf '%s\n' "$MONS" | jq -r '.[] | "\(.name) — \(.model // "?") — \(.width)x\(.height)@\(.refreshRate | floor)Hz scale \(.scale)"' | rofi -dmenu -i -p 'Monitor' -theme ~/.config/rofi/themes/rofi-boot-launcher.rasi)
+[ -n "$PICK" ] || exit 0
+NAME=$(printf '%s' "$PICK" | cut -d' ' -f1)
+MODE=$(printf '%s\n' "$MONS" | jq -r --arg n "$NAME" '.[] | select(.name==$n) | .availableModes | unique | .[]' | rofi -dmenu -i -p "Mode for $NAME" -theme ~/.config/rofi/themes/rofi-boot-launcher.rasi)
+[ -n "$MODE" ] || exit 0
+SCALE=$(printf '%s\n' "$MONS" | jq -r --arg n "$NAME" '.[] | select(.name==$n) | .scale')
+hyprctl dispatch "function() hl.monitor({output = \"$NAME\", mode = \"$MODE\", position = \"auto\", scale = $SCALE}) end" >/dev/null

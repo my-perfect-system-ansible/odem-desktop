@@ -1,0 +1,12 @@
+#!/bin/sh
+# Bar-widget overlay toggle: spawn a floating kitty overlay if absent,
+# kill it if present. Usage: waybar-overlay-toggle <class> <command...>
+# (Overlays are plain floating windows, not special-workspace dropdowns —
+# socket-dispatched special-workspace toggles are a no-op in this
+# Hyprland build; the window rule comes from the starter config.)
+CLS="$1"; shift
+if pgrep -f "kitty --class $CLS" >/dev/null 2>&1; then
+    pkill -f "kitty --class $CLS"
+else
+    hyprctl dispatch hl.dsp.exec_cmd "\"kitty --class $CLS $*\"" >/dev/null
+fi

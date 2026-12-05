@@ -5,7 +5,7 @@
     "spacing": 2,
     "modules-left": ["hyprland/workspaces"],
     "modules-center": [{% for launcher in hyprland_bar_launchers %}{{ ("image#" ~ launcher.name) | tojson }}{{ ", " if not loop.last }}{% endfor %}],
-    "modules-right": [{% if hyprland_enable_bar_hardware | bool %}"cpu", "memory", "temperature", "network", {% endif %}"tray", "clock"],
+    "modules-right": [{% if hyprland_enable_bar_hardware | bool %}"custom/expand", "custom/net", "custom/cpu", "custom/mem", "custom/disk", "custom/temp", {% endif %}{% if hyprland_bar_enable_display | bool %}"custom/display", {% endif %}{% if hyprland_bar_enable_audio | bool %}"pulseaudio", {% endif %}{% if hyprland_bar_enable_battery | bool %}"battery", {% endif %}{% if hyprland_bar_enable_failed_units | bool %}"systemd-failed-units", {% endif %}{% if hyprland_bar_enable_updates | bool %}"custom/updates", {% endif %}"tray", "clock"],
     "hyprland/workspaces": {
         "format": {{ ('{icon}' if hyprland_bar_workspace_icons else '{name}') | tojson }},
         "on-click": "activate",
@@ -15,32 +15,71 @@
         "format-icons": {{ hyprland_bar_workspace_icons | tojson }}{% endif %}{% if hyprland_bar_workspaces_tooltips %},
         "tooltips": {{ hyprland_bar_workspaces_tooltips | tojson }}{% endif %}
     },
-    {% if hyprland_enable_bar_hardware | bool %}"cpu": {
-        "format": "CPU {usage}%",
-        "tooltip": false,
-        "interval": 2
-    },
-    "memory": {
-        "format": "RAM {percentage}%",
-        "tooltip": false,
-        "interval": 2
-    },
-    "temperature": {
-        "hwmon-path": {{ hyprland_bar_temperature_hwmon | tojson }},
-        "format": "{temperatureC}°C",
-        "critical-threshold": 80,
-        "interval": 5,
+    {% if hyprland_enable_bar_hardware | bool %}"custom/expand": {
+        "exec": "{{ entity.home }}/.local/bin/waybar-expand",
+        "signal": 8,
+        "on-click": "{{ entity.home }}/.local/bin/waybar-toggle",
         "tooltip": false
     },
-    "network": {
-        "interface": {{ hyprland_bar_network_interface | tojson }},
-        "format": "⇅ {bandwidthDownBits} {bandwidthUpBits}",
-        "format-disconnected": "⚠ off",
-        "format-linked": "⇅ {ifname}",
-        "tooltip": false,
-        "interval": 2
+    "custom/net": {
+        "exec": "{{ entity.home }}/.local/bin/waybar-net",
+        "interval": 2,
+        "signal": 13,
+        "on-click": "{{ entity.home }}/.local/bin/waybar-overlay-toggle mps-bar-net sudo -n iftop",
+        "tooltip": false
     },
-    {% endif %}"tray": {
+    "custom/cpu": {
+        "exec": "{{ entity.home }}/.local/bin/waybar-cpu",
+        "interval": 2,
+        "signal": 9,
+        "on-click": "{{ entity.home }}/.local/bin/waybar-overlay-toggle mps-bar-htop htop",
+        "tooltip": false
+    },
+    "custom/mem": {
+        "exec": "{{ entity.home }}/.local/bin/waybar-mem",
+        "interval": 5,
+        "signal": 10,
+        "tooltip": false
+    },
+    "custom/disk": {
+        "exec": "{{ entity.home }}/.local/bin/waybar-disk",
+        "interval": 30,
+        "signal": 11,
+        "on-click": "{{ entity.home }}/.local/bin/waybar-overlay-toggle mps-bar-disk watch -t -n 1 iostat -x",
+        "tooltip": false
+    },
+    "custom/temp": {
+        "exec": "{{ entity.home }}/.local/bin/waybar-temp",
+        "interval": 5,
+        "signal": 12,
+        "tooltip": false
+    },
+    {% endif %}{% if hyprland_bar_enable_display | bool %}"custom/display": {
+        "exec": "printf '\\uF26C'",
+        "interval": 3600,
+        "tooltip": false,
+        "on-click": "{{ entity.home }}/.local/bin/waybar-display-menu"
+    },
+    {% endif %}{% if hyprland_bar_enable_audio | bool %}"pulseaudio": {
+        "format": "\uF028 {volume}%",
+        "format-muted": "\uF026 {volume}%",
+        "tooltip": true
+    }{% endif %}{% if hyprland_bar_enable_battery | bool %},
+    "battery": {
+        "format": "{capacity}%",
+        "tooltip": true
+    }{% endif %}{% if hyprland_bar_enable_failed_units | bool %},
+    "systemd-failed-units": {
+        "format": "\u26A0 {nr_failed} failed",
+        "tooltip": true
+    }{% endif %}{% if hyprland_bar_enable_updates | bool %},
+    "custom/updates": {
+        "exec": {{ hyprland_bar_updates_command | tojson }},
+        "interval": 3600,
+        "on-click": {{ hyprland_bar_updates_click_command | tojson }},
+        "tooltip": false
+    }{% endif %},
+    "tray": {
         "spacing": 8,
         "icon-size": 16
     },

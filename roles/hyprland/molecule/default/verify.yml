@@ -31,6 +31,12 @@
       register: hyprland_rescan_helper
       failed_when: not hyprland_rescan_helper.stat.exists
 
+    - name: Waybar helper scripts exist
+      ansible.builtin.stat:
+        path: /home/molecule_user/.local/bin/waybar-toggle
+      register: hyprland_waybar_script
+      failed_when: not hyprland_waybar_script.stat.exists
+
     - name: Sudoers drop-in for the helper exists
       ansible.builtin.stat:
         path: /etc/sudoers.d/99-odem-hyprland-rescan

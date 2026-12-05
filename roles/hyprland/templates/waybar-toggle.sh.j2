@@ -1,0 +1,8 @@
+#!/bin/sh
+# Master hardware-block toggle: flips the fold flag and signals every
+# custom module to re-exec immediately (SIGRTMIN+8..13 = signals 42..47;
+# poll intervals alone lag up to 30s on the disk widget).
+F="$HOME/.cache/waybar/expand"
+[ -f "$F" ] && rm "$F" || touch "$F"
+pkill -42 -x waybar; pkill -43 -x waybar; pkill -44 -x waybar
+pkill -45 -x waybar; pkill -46 -x waybar; pkill -47 -x waybar

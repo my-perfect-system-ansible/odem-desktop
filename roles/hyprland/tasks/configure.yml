@@ -83,3 +83,112 @@
     - entity.state == 'present'
     - hyprland_enable_bar_config | bool
   become: true
+
+- name: Ensure per-user local bin directory exists
+  ansible.builtin.file:
+    path: "{{ entity.home }}/.local/bin"
+    state: directory
+    owner: "{{ entity.name }}"
+    group: "{{ entity.group | default(entity.name) }}"
+    mode: "0700"
+  loop: "{{ user_resolved }}"
+  loop_control:
+    loop_var: entity
+    label: "{{ entity.name }}"
+  when:
+    - entity.user_roles.desktop_hyprland | default(false)
+    - entity.state == 'present'
+    - hyprland_enable_bar_config | bool
+    - hyprland_enable_bar_hardware | bool
+  become: true
+
+- name: Deploy per-user waybar helper scripts
+  ansible.builtin.template:
+    src: "waybar-{{ item.1 }}.sh.j2"
+    dest: "{{ item.0.home }}/.local/bin/waybar-{{ item.1 }}"
+    owner: "{{ item.0.name }}"
+    group: "{{ item.0.group | default(item.0.name) }}"
+    mode: "0700"
+  loop: "{{ user_resolved | product(['expand', 'toggle', 'cpu', 'mem', 'disk', 'temp', 'net', 'overlay-toggle']) }}"
+  loop_control:
+    label: "{{ item.0.name }} waybar-{{ item.1 }}"
+  when:
+    - item.0.user_roles.desktop_hyprland | default(false)
+    - item.0.state == 'present'
+    - hyprland_enable_bar_config | bool
+    - hyprland_enable_bar_hardware | bool
+  become: true
+
+- name: Prepare wayland.xml build shim for swww
+  ansible.builtin.shell: |
+    set -e
+    shim="{{ entity.home }}/.cache/swww-build-shim"
+    mkdir -p "$shim"
+    sed -e 's/ frozen="[^"]*"//' -e 's/ deprecated-since="[^"]*"//' -e 's/ encoding="[^"]*"//' /usr/share/wayland/wayland.xml > "$shim/wayland.xml"
+    printf '%s\n' 'Name: wayland-client' 'Description: frozen-stripped wayland.xml shim for the swww build' 'Version: 1.26.0' "pkgdatadir=$shim" > "$shim/wayland-client.pc"
+  args:
+    creates: "{{ entity.home }}/.cache/swww-build-shim/wayland-client.pc"
+  loop: "{{ user_resolved }}"
+  loop_control:
+    loop_var: entity
+    label: "{{ entity.name }}"
+  when:
+    - entity.user_roles.desktop_hyprland | default(false)
+    - entity.state == 'present'
+    - hyprland_enable_wallpapers | bool
+  become: true
+  become_user: "{{ entity.name }}"
+
+- name: Build swww client and daemon from source
+  ansible.builtin.shell: |
+    set -e
+    export PKG_CONFIG_PATH="{{ entity.home }}/.cache/swww-build-shim${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    cargo install --git {{ hyprland_wallpapers_repo }} --locked swww
+    cargo install --git {{ hyprland_wallpapers_repo }} --locked swww-daemon
+  args:
+    creates: "{{ entity.home }}/.cargo/bin/swww-daemon"
+  loop: "{{ user_resolved }}"
+  loop_control:
+    loop_var: entity
+    label: "{{ entity.name }}"
+  when:
+    - entity.user_roles.desktop_hyprland | default(false)
+    - entity.state == 'present'
+    - hyprland_enable_wallpapers | bool
+  become: true
+  become_user: "{{ entity.name }}"
+
+- name: Deploy per-user wallpaper listener
+  ansible.builtin.template:
+    src: hyprland-wallpaper.py.j2
+    dest: "{{ entity.home }}/.local/bin/hyprland-wallpaper"
+    owner: "{{ entity.name }}"
+    group: "{{ entity.group | default(entity.name) }}"
+    mode: "0700"
+  loop: "{{ user_resolved }}"
+  loop_control:
+    loop_var: entity
+    label: "{{ entity.name }}"
+  when:
+    - entity.user_roles.desktop_hyprland | default(false)
+    - entity.state == 'present'
+    - hyprland_enable_wallpapers | bool
+  become: true
+
+- name: Deploy per-user display menu script
+  ansible.builtin.template:
+    src: waybar-display-menu.sh.j2
+    dest: "{{ entity.home }}/.local/bin/waybar-display-menu"
+    owner: "{{ entity.name }}"
+    group: "{{ entity.group | default(entity.name) }}"
+    mode: "0700"
+  loop: "{{ user_resolved }}"
+  loop_control:
+    loop_var: entity
+    label: "{{ entity.name }}"
+  when:
+    - entity.user_roles.desktop_hyprland | default(false)
+    - entity.state == 'present'
+    - hyprland_enable_bar_config | bool
+    - hyprland_bar_enable_display | bool
+  become: true

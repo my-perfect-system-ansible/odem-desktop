@@ -59,7 +59,8 @@ argument_specs:
           - slurp
           - sysstat
           - iftop
-        description: Session extras installed on both families (Debian main repo / Fedora dnf) — waybar bar (autostarted by the starter config, distro default /etc/xdg/waybar), grim+slurp for the screenshot bind (capture + region selection), sysstat (iostat) and iftop for the SUPER+F5/F6 disk/network monitor dropdowns
+          - jq
+        description: Session extras installed on both families (Debian main repo / Fedora dnf) — waybar bar, grim+slurp screenshot bind, sysstat (iostat) and iftop for the monitor dropdowns and bar overlays, jq for the display-menu script's hyprctl -j parsing
       hyprland_kb_layout:
         type: str
         required: false
@@ -75,6 +76,16 @@ argument_specs:
         required: false
         default: ""
         description: XKB keyboard options
+      hyprland_kb_repeat_rate:
+        type: int
+        required: false
+        default: 50
+        description: Keyboard auto-repeat rate (keys per second — the Wayland replacement for `xset r rate`; 50/250 is the established X11 value on this setup)
+      hyprland_kb_repeat_delay:
+        type: int
+        required: false
+        default: 250
+        description: Keyboard auto-repeat delay in ms before repeating starts (paired with hyprland_kb_repeat_rate)
       hyprland_config_dst:
         type: str
         required: false
@@ -145,7 +156,7 @@ argument_specs:
           "3": "\uF268"
           "4": "\uF108"
           "5": "\uF080"
-          "6": "\uF1E6"
+          "6": "\uF017"
           "7": "\uF086"
           "8": "\uF11B"
           "9": "\uF001"
@@ -158,34 +169,147 @@ argument_specs:
           "1": "terminal"
           "2": "files"
           "3": "browser"
-          "4": "vms"
+          "4": "tasks"
           "5": "sysmon"
-          "6": "lmstudio"
+          "6": "long-lived tasks"
           "7": "comms"
           "8": "games"
-          "9": "spotify"
+          "9": "audio"
+          "10": "nirvana"
           "default": "{name}"
         description: Workspace button hover tooltips — each workspace's purpose (the default tooltip dumps raw window titles; the purpose labels come from the config's app-to-workspace rules; the default key falls back to the workspace number)
       hyprland_enable_bar_hardware:
         type: bool
         required: false
         default: true
-        description: Hardware stats block on the bar right side (CPU/RAM/temperature/network utilization)
+        description: Collapsible hardware-stats block on the bar right side — custom modules fed by per-user scripts (tachometer CPU, bars RAM, drive DISK, thermometer temp, live-rate net); the HW chevron widget folds the whole block, widget clicks open floating monitor overlays (htop/iostat/iftop)
+      hyprland_bar_disk_paths:
+        type: list
+        elements: str
+        required: false
+        default:
+          - /
+        description: Mount points the disk widget watches (the first entry feeds the disk script)
+      hyprland_bar_enable_audio:
+        type: bool
+        required: false
+        default: true
+        description: Volume widget on the bar (PipeWire/pulse; Nerd Font volume glyph, scroll changes volume, click mutes)
+      hyprland_bar_enable_battery:
+        type: bool
+        required: false
+        default: false
+        description: Battery widget on the bar — OFF by default (desktop hosts); enable on laptops via host_vars
+      hyprland_bar_enable_failed_units:
+        type: bool
+        required: false
+        default: true
+        description: Failed-systemd-units widget — always on; renders nothing while all units are healthy, appears only when a unit fails
+      hyprland_bar_enable_updates:
+        type: bool
+        required: false
+        default: true
+        description: Pending-updates widget — counts available package updates hourly, hidden while the system is up to date; click opens a terminal running the update (sudo prompt in-terminal — no polkit auth agent in the session)
+      hyprland_bar_updates_command:
+        type: str
+        required: false
+        default: "c=$(dnf -q check-update 2>/dev/null | awk 'NF>=3' | wc -l); [ \"$c\" -gt 0 ] && printf '%s updates' \"$c\""
+        description: Update-count command (Fedora/dnf default — Debian hosts override with an apt equivalent in host_vars)
+      hyprland_bar_updates_click_command:
+        type: str
+        required: false
+        default: "kitty --class mps-updates sh -c 'sudo dnf update; echo --- DONE ---; read -p \"press enter to close\"'"
+        description: Terminal command spawned on updates-widget click (Fedora/dnf default — Debian hosts override with an apt equivalent in host_vars)
+      hyprland_bar_enable_display:
+        type: bool
+        required: false
+        default: true
+        description: Display-mode picker widget (TV glyph before the volume widget) — click opens the rofi two-step monitor/mode menu; modes apply via socket-dispatched hl.monitor() (runtime-only; needs rofi + jq)
       hyprland_bar_network_interface:
         type: str
         required: false
         default: enp6s0
-        description: Network interface the bar's network module watches (HOST-SPECIFIC — override per host in host_vars)
-      hyprland_bar_network_min_width:
-        type: int
-        required: false
-        default: 175
-        description: Fixed minimum width (px) of the network widget — bandwidth strings vary in length every update ("0 B/s" to "10.24Gb/s"), which shifts the tray/clock layout back and forth; the floor keeps the bar still (size it to the NIC's peak string, 175 fits ~10GbE)
+        description: Network interface the bar's network script watches (HOST-SPECIFIC — override per host in host_vars)
       hyprland_bar_temperature_hwmon:
         type: str
         required: false
         default: /sys/class/hwmon/hwmon3/temp1_input
-        description: hwmon temp file the bar's temperature module reads (HOST-SPECIFIC — hive's AMD k10temp sits at hwmon3 and the host has no /sys/class/thermal zones; override per host in host_vars)
+        description: hwmon temp file the bar's temperature script reads (HOST-SPECIFIC — hive's AMD k10temp sits at hwmon3 and the host has no /sys/class/thermal zones; override per host in host_vars)
+      hyprland_bar_overlay_size:
+        type: str
+        required: false
+        default: "2380 1000"
+        description: Floating overlay window size for the hardware-widget click targets (htop/iostat/iftop) — sized so iostat's extended table fits one row; shrink per host_vars on smaller monitors
+      hyprland_bar_pavu_size:
+        type: str
+        required: false
+        default: "1800 1200"
+        description: pavucontrol dropdown window size (SUPER+F1 scratchpad)
+      hyprland_enable_wallpapers:
+        type: bool
+        required: false
+        default: true
+        description: Per-workspace wallpapers — swww daemon + socket2 event listener applying the active workspace's image on every switch (qtile parity; container scenarios set false — the swww build needs cargo + wayland headers)
+      hyprland_wallpapers_dir:
+        type: str
+        required: false
+        default: /usr/share/images/desktop/wallpaper
+        description: Directory holding the wallpaper images (deployed by mps-desktop-qtile, not by this role)
+      hyprland_wallpapers:
+        type: dict
+        required: false
+        default:
+          "1": wormhole.jpg
+          "2": jellyfish.jpg
+          "3": red-triangle.jpg
+          "4": night-sky.jpg
+          "5": void.png
+          "6": dark-ocean.jpg
+          "7": citynight.jpg
+          "8": neon-grid.jpg
+          "9": fractal-bulb.jpg
+          "10": scifi-hallway.png
+        description: Workspace id -> wallpaper filename inside hyprland_wallpapers_dir (dark curated set, live-tuned on hive; images are host-managed, not role-deployed)
+      hyprland_wallpaper_default:
+        type: str
+        required: false
+        default: wormhole.jpg
+        description: Fallback wallpaper filename for workspaces not in the map (filename inside hyprland_wallpapers_dir)
+      hyprland_wallpaper_transition_type:
+        type: str
+        required: false
+        default: fade
+        description: swww transition type on workspace switch (fade = bezier-eased crossfade; none = instant)
+      hyprland_wallpaper_transition_duration:
+        type: str
+        required: false
+        default: "0.75"
+        description: swww transition duration in seconds (applies to the fade type)
+      hyprland_wallpapers_repo:
+        type: str
+        required: false
+        default: https://github.com/LGFae/swww
+        description: git source for the per-user swww build (Fedora 45 packages no swww and upstream ships no binaries)
+      hyprland_wallpapers_build_deps_fedora:
+        type: list
+        elements: str
+        required: false
+        default:
+          - cargo
+          - lz4-devel
+          - wayland-protocols-devel
+          - wayland-devel
+        description: Build dependencies installed via the dnf CLI for the per-user swww build (RedHat)
+      hyprland_wallpapers_build_deps_debian:
+        type: list
+        elements: str
+        required: false
+        default:
+          - cargo
+          - liblz4-dev
+          - wayland-protocols
+          - libwayland-dev
+        description: Build dependencies installed via apt for the per-user swww build (Debian)
       hyprland_bar_launchers:
         default:
           - name: brave
@@ -209,6 +333,9 @@ argument_specs:
           - name: evince
             icon: /usr/share/icons/hicolor/scalable/apps/org.gnome.Evince.svg
             command: evince
+          - name: steam
+            icon: /usr/share/icons/hicolor/256x256/apps/steam.png
+            command: steam
         description: Launcher icon row (qtile widget.Image parity) — real app icons rendered by waybar image# modules; icon paths verified on Fedora 45, Debian hosts override per launcher (firefox-esr.png, gedit accessories-text-editor.png); a leading ~/ in command expands to the user's home at deploy time
         suboptions:
           name:
@@ -233,23 +360,23 @@ argument_specs:
       hyprland_bar_color_fg:
         type: str
         required: false
-        default: "#263078"
+        default: "#5A6BC4"
         description: Default text color
       hyprland_bar_color_accent:
         type: str
         required: false
-        default: "#364098"
-        description: Accent color (bar border, workspace/launcher icons, clock background)
-      hyprland_bar_color_active:
-        type: str
-        required: false
-        default: "#e25f3e"
-        description: Temperature critical background (80°C+ alarm flash)
+        default: "#7B8FDD"
+        description: Accent color (workspace glyphs, hardware readouts, clock text) — light periwinkle, live-tuned for legibility over dark wallpapers
       hyprland_bar_color_urgent:
         type: str
         required: false
         default: "#934a1c"
         description: Urgent workspace background
+      hyprland_bar_color_workspace_active:
+        type: str
+        required: false
+        default: "#A8C2FF"
+        description: Active/hover workspace GLYPH color (text, no background) — pale blue, a visible step above the idle periwinkle
       hyprland_bar_color_launcher_hover:
         type: str
         required: false

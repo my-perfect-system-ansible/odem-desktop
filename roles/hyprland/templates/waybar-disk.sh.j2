@@ -1,0 +1,3 @@
+#!/bin/sh
+[ -f "$HOME/.cache/waybar/expand" ] || exit 0
+df -P {{ hyprland_bar_disk_paths | first }} | awk 'NR==2 {gsub(/%/,""); printf "\uF0A0 %s%%\n", $5}'

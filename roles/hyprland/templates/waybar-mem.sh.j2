@@ -1,0 +1,3 @@
+#!/bin/sh
+[ -f "$HOME/.cache/waybar/expand" ] || exit 0
+free | awk '/^Mem:/ {printf "\uF0C9 %d%%\n", 100*($2-$7)/$2}'

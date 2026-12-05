@@ -1,0 +1,13 @@
+#!/bin/sh
+[ -f "$HOME/.cache/waybar/expand" ] || exit 0
+F=/sys/class/net/{{ hyprland_bar_network_interface }}/statistics
+S="$HOME/.cache/waybar/net-prev"; T=$(date +%s%N)
+r1=$(cat $F/rx_bytes); t1=$(cat $F/tx_bytes)
+if [ -f "$S" ]; then
+  read r0 t0 pT < "$S"
+  dt=$(( (T - pT) / 1000000 )); dr=$(( r1 - r0 )); dtX=$(( t1 - t0 ))
+  if [ "$dt" -gt 0 ]; then
+    printf '\u2b07 %s \u2b06 %s\n' "$(numfmt --to=iec --suffix=B $(( dr * 1000 / dt )) 2>/dev/null)" "$(numfmt --to=iec --suffix=B $(( dtX * 1000 / dt )) 2>/dev/null)"
+  fi
+fi
+echo "$r1 $t1 $T" > "$S"

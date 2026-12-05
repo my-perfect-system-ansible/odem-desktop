@@ -1,5 +1,4 @@
 ---
-
 # Feature toggles — naming pattern: hyprland_enable_<feature>
 hyprland_enable_backports: true
 hyprland_enable_copr: true
@@ -31,20 +30,24 @@ hyprland_packages_fedora:
 # Fedora dnf): waybar session bar (workspaces, clock, tray from the distro
 # default config /etc/xdg/waybar); grim+slurp for the screenshot bind (grim
 # captures, slurp selects: drag = region, click = whole monitor); sysstat
-# (iostat) and iftop for the SUPER+F5/F6 disk/network monitor dropdowns.
+# (iostat) and iftop for the bar's disk/network overlay clicks and the
+# SUPER+F5/F6 monitor dropdowns; jq for the display-menu script's
+# hyprctl -j parsing.
 hyprland_packages_bar:
   - waybar
   - grim
   - slurp
   - sysstat
   - iftop
+  - jq
 
-# Keyboard — Hyprland does NOT inherit the system X11 keyboard
 # (/etc/X11/xorg.conf.d/00-keyboard.conf from odem.os.settings); mirror the
 # system layout here (see localectl). Defaults keep the upstream us layout.
 hyprland_kb_layout: us
 hyprland_kb_variant: ""
 hyprland_kb_options: ""
+hyprland_kb_repeat_rate: 50
+hyprland_kb_repeat_delay: 250
 
 # Input rescue — Hyprland's startup libinput scan can miss USB input
 # devices that settle late behind USB-C docks (observed with the Lenovo
@@ -72,11 +75,11 @@ hyprland_config_dst: .config/hypr
 
 # Session bar — waybar config + mps theme, deployed per user opted into
 # user_roles.desktop_hyprland (alongside the starter config; replaces the
-# distro default /etc/xdg/waybar): workspaces (click to switch), window
-# title, launcher icon row, tray, qtile-parity clock. Launchers render as
-# REAL app icons via waybar's image# module (qtile widget.Image parity —
-# system hicolor icons, not font glyphs). Paths verified on Fedora 45;
-# Debian hosts override per launcher (firefox-esr.png, gedit
+# distro default /etc/xdg/waybar): workspaces (click to switch), launcher
+# icon row, tray, qtile-parity clock. Launchers render as REAL app icons
+# via waybar's image# module (qtile widget.Image parity — system hicolor
+# icons, not font glyphs). Paths verified on Fedora 45; Debian hosts
+# override per launcher (firefox-esr.png, gedit
 # accessories-text-editor.png). A leading ~/ in a launcher command
 # expands to the user's home at deploy time.
 hyprland_bar_position: bottom
@@ -84,15 +87,54 @@ hyprland_bar_enable_border: false
 hyprland_bar_dst: .config/waybar
 hyprland_bar_height: 34
 hyprland_bar_icon_size: 24
-# Hardware stats block (CPU/RAM/temperature/network on the bar right side).
-# The two paths are HOST-SPECIFIC — defaults verified on hive (AMD k10temp
-# CPU hwmon at hwmon3, primary NIC enp6s0); override per host in host_vars.
-# The temperature module needs a hwmon path because this host has no
-# /sys/class/thermal zones (waybar reads the hwmon file directly).
+
+# Hardware stats — a COLLAPSIBLE block on the bar right side. Waybar
+# native modules cannot hide on demand, so every widget is a custom
+# module fed by a per-user script (deployed to ~/.local/bin) that prints
+# nothing while the fold flag (~/.cache/waybar/expand) is absent; the
+# "HW" chevron widget toggles the flag and SIGRTMIN-signals all modules
+# for an instant refresh (poll intervals alone lag up to 30s). Glyph
+# readouts (Nerd Font): tachometer CPU, bars RAM, drive DISK,
+# thermometer temp; net shows live rx/tx rates. Clicks open floating
+# monitor overlays — CPU→htop, DISK→iostat, NET→iftop (the
+# waybar-overlay-toggle script + window rules in the starter config;
+# NOT the SUPER+F-row scratchpads: socket-dispatched special-workspace
+# toggles are a silent no-op in this Hyprland build). Interface and
+# hwmon path are HOST-SPECIFIC — defaults verified on hive (enp6s0, AMD
+# k10temp at hwmon3); override per host in host_vars. The first
+# disk_paths entry feeds the disk script.
 hyprland_enable_bar_hardware: true
 hyprland_bar_network_interface: enp6s0
 hyprland_bar_temperature_hwmon: /sys/class/hwmon/hwmon3/temp1_input
-hyprland_bar_network_min_width: 175
+hyprland_bar_disk_paths:
+  - /
+
+# Additional right-side widgets. Volume (PipeWire/pulse) ships on;
+# battery is OFF by default — desktop hosts have none, enable on
+# laptops (host_vars). Failed systemd units are ALWAYS shown: the
+# module renders nothing while all units are healthy and appears only
+# when something breaks. Updates counts pending package updates hourly
+# (hidden while up to date); click opens a terminal running the update —
+# sudo prompts in-terminal (no polkit auth agent in the session).
+# Defaults are Fedora/dnf; Debian hosts override both commands in
+# host_vars.
+hyprland_bar_enable_audio: true
+hyprland_bar_enable_battery: false
+hyprland_bar_enable_failed_units: true
+hyprland_bar_enable_updates: true
+hyprland_bar_updates_command: >-
+  c=$(dnf -q check-update 2>/dev/null | awk 'NF>=3' | wc -l);
+  [ "$c" -gt 0 ] && printf '%s updates' "$c"
+hyprland_bar_updates_click_command: >-
+  kitty --class mps-updates sh -c 'sudo dnf update; echo --- DONE ---;
+  read -p "press enter to close"'
+
+# Display-mode picker widget (TV glyph before the volume widget): click
+# opens the rofi two-step menu (monitor -> EDID mode) via the
+# waybar-display-menu script; the mode is applied with a socket-dispatched
+# hl.monitor() call — runtime-only, a Hyprland restart snaps back to the
+# config's mode = "preferred". Needs rofi (odem.desktop.rofi) + jq.
+hyprland_bar_enable_display: true
 hyprland_bar_clock_format: "{:%Y-%m-%d %a %H:%M:%S}"
 hyprland_bar_workspaces:
   - 1
@@ -106,31 +148,90 @@ hyprland_bar_workspaces:
   - 9
   - 10
 
+# Floating overlay windows — click targets of the hardware widgets and
+# the pavucontrol dropdown (SUPER+F1). Sized so iostat's full extended
+# table fits one row (2380 wide on a 2560-wide monitor); shrink per
+# host_vars on smaller screens.
+hyprland_bar_overlay_size: "2380 1000"
+hyprland_bar_pavu_size: "1800 1200"
+
+# Per-workspace wallpapers — one dark, high-res image per workspace,
+# curated live on hive (2026-12-05) from the user's wallpaper collection;
+# ws1 keeps the qtile wormhole. A per-user python
+# listener (~/.local/bin/hyprland-wallpaper, deployed by this role)
+# watches Hyprland's socket2 event stream and applies the active
+# workspace's image via swww on every switch; swww-daemon is autostarted
+# by the starter config. The images themselves are NOT shipped by this
+# role — they live host-side in the wallpaper dir below.
+#
+# swww is BUILT FROM SOURCE per user (cargo install --git): Fedora 45
+# packages no swww at all (main: no; agonie/swww COPR: fedora-43 chroot
+# only; archdron/hyprland: publishes nothing for its F45 chroot) and
+# swww publishes no crates.io crate or release binaries. Build deps go
+# in via the system package manager (hyprland_wallpapers_build_deps_*).
+# The build ALSO needs a wayland.xml shim: Fedora 45's wayland.xml 1.26
+# carries frozen/deprecated-since/encoding attributes that swww's pinned
+# waybackend-scanner 0.7.x cannot parse (build-script panic); the role
+# strips them into a cached copy pointed at by PKG_CONFIG_PATH — no
+# system file is touched.
+hyprland_enable_wallpapers: true
+hyprland_wallpapers_dir: /usr/share/images/desktop/wallpaper
+hyprland_wallpapers:
+  "1": wormhole.jpg
+  "2": jellyfish.jpg
+  "3": red-triangle.jpg
+  "4": night-sky.jpg
+  "5": void.png
+  "6": dark-ocean.jpg
+  "7": citynight.jpg
+  "8": neon-grid.jpg
+  "9": fractal-bulb.jpg
+  "10": scifi-hallway.png
+hyprland_wallpaper_default: wormhole.jpg
+
+# Switch feel: swww crossfade on every workspace change (tuned live from
+# the default ~600ms simple fade through instant/80/160/320ms to a 0.75s
+# bezier fade — the user's pick).
+hyprland_wallpaper_transition_type: fade
+hyprland_wallpaper_transition_duration: "0.75"
+hyprland_wallpapers_repo: https://github.com/LGFae/swww
+hyprland_wallpapers_build_deps_fedora:
+  - cargo
+  - lz4-devel
+  - wayland-protocols-devel
+  - wayland-devel
+hyprland_wallpapers_build_deps_debian:
+  - cargo
+  - liblz4-dev
+  - wayland-protocols
+  - libwayland-dev
+
 # Workspace button glyphs + tooltips (Nerd Font; requires the
 # odem.terminal.fonts font). Icons replace the button numbers; tooltips
 # carry the workspace purpose on hover, derived from the app→workspace
 # window rules (workspace 10 has none yet — plain circle + number).
 hyprland_bar_workspace_icons:
-  "1": "\uF120"      # terminal
-  "2": "\uF07B"      # files
-  "3": "\uF268"      # browser
-  "4": "\uF108"      # vms
-  "5": "\uF080"      # sysmon
-  "6": "\uF1E6"      # lmstudio
-  "7": "\uF086"      # comms
-  "8": "\uF11B"      # games
-  "9": "\uF001"      # spotify
+  "1": "\uF120" # terminal
+  "2": "\uF07B" # files
+  "3": "\uF268" # browser
+  "4": "\uF108" # vms
+  "5": "\uF080" # sysmon
+  "6": "\uF017" # long-lived tasks (clock)
+  "7": "\uF086" # comms
+  "8": "\uF11B" # games
+  "9": "\uF001" # spotify
   "default": "\uF111"
 hyprland_bar_workspaces_tooltips:
   "1": "terminal"
   "2": "files"
   "3": "browser"
-  "4": "vms"
+  "4": "tasks"
   "5": "sysmon"
-  "6": "lmstudio"
+  "6": "long-lived tasks"
   "7": "comms"
   "8": "games"
-  "9": "spotify"
+  "9": "audio"
+  "10": "nirvana"
   "default": "{name}"
 hyprland_bar_launchers:
   - name: brave
@@ -154,6 +255,9 @@ hyprland_bar_launchers:
   - name: evince
     icon: /usr/share/icons/hicolor/scalable/apps/org.gnome.Evince.svg
     command: evince
+  - name: steam
+    icon: /usr/share/icons/hicolor/256x256/apps/steam.png
+    command: steam
 
 # Bar theme — transparent bar over the wallpaper (user-approved); plain
 # text, NO glow/text-shadow (the user explicitly rejected a white glow —
@@ -161,8 +265,8 @@ hyprland_bar_launchers:
 # use the workspace accent blue. Set bg to an opaque rgba for a solid bar
 # (the original mps rofi look: rgba(255,255,255,0.94)).
 hyprland_bar_color_bg: "transparent"
-hyprland_bar_color_fg: "#263078"
-hyprland_bar_color_accent: "#364098"
-hyprland_bar_color_active: "#e25f3e"
+hyprland_bar_color_fg: "#5A6BC4"
+hyprland_bar_color_accent: "#7B8FDD"
 hyprland_bar_color_urgent: "#934a1c"
+hyprland_bar_color_workspace_active: "#A8C2FF"
 hyprland_bar_color_launcher_hover: "rgba(100, 160, 255, 0.25)"

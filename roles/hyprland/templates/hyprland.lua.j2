@@ -23,6 +23,8 @@ hl.config({
         kb_layout  = "{{ hyprland_kb_layout }}",
         kb_variant = "{{ hyprland_kb_variant }}",
         kb_options = "{{ hyprland_kb_options }}",
+        repeat_rate = {{ hyprland_kb_repeat_rate }},
+        repeat_delay = {{ hyprland_kb_repeat_delay }},
         follow_mouse = 1,
     },
 
@@ -76,7 +78,7 @@ hl.window_rule({ match = { class = "(?i).*spotify.*" }, workspace = "9 silent" }
 -- Scratchpad dropdown apps (qtile ScratchPad/DropDown parity): each app
 -- lives in its own special workspace; the SUPER+F-row binds toggle
 -- visibility, keeping the instance alive (never a second instance).
-hl.window_rule({ match = { class = "(?i).*pavucontrol.*" }, workspace = "special:pavu", float = true })
+hl.window_rule({ match = { class = "(?i).*pavucontrol.*" }, workspace = "special:pavu", float = true, size = "{{ hyprland_bar_pavu_size }}", center = true })
 -- kitty --class sets a stable Wayland app-id — title matching races
 -- kitty's initialTitle and never fires (seen live: title "~", no float).
 hl.window_rule({ match = { class = "(?i).*mps-drop-htop.*" }, workspace = "special:htop", float = true })
@@ -87,12 +89,22 @@ hl.window_rule({ match = { class = "(?i).*mps-drop-net.*" }, workspace = "specia
 hl.window_rule({ match = { class = "(?i).*mps-drop-log.*" }, workspace = "special:log", float = true })
 hl.window_rule({ match = { class = "(?i).*mps-drop-kmsg.*" }, workspace = "special:kmsg", float = true })
 hl.window_rule({ match = { class = "(?i).*mps-drop-journal.*" }, workspace = "special:journal", float = true })
+-- Bar-widget click overlays (CPU/DISK/NET hardware widgets): plain
+-- floating windows, NOT the SUPER+F-row scratchpads — socket-dispatched
+-- special-workspace toggles are a silent no-op in this Hyprland build,
+-- so widget clicks spawn/kill these via the waybar-overlay-toggle script.
+hl.window_rule({ match = { class = "(?i).*mps-bar-(htop|disk|net).*" }, float = true, size = "{{ hyprland_bar_overlay_size }}", center = true })
 
 -- Autostart — session bar (workspaces, launcher row, tray, clock); the
 -- waybar config + mps theme deploy per user with this role.
-hl.on("hyprland.start", function()
+{% if hyprland_enable_wallpapers | bool %}-- Wallpapers: swww daemon + the per-workspace listener (socket2 events
+-- -> swww img). swww is built per user by the role (no Fedora package).
+{% endif %}hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
-end)
+    hl.exec_cmd("nm-applet")
+{% if hyprland_enable_wallpapers | bool %}    hl.exec_cmd("{{ entity.home }}/.cargo/bin/swww-daemon")
+    hl.exec_cmd("{{ entity.home }}/.local/bin/hyprland-wallpaper")
+{% endif %}end)
 
 {% if hyprland_enable_input_rescan | bool and hyprland_input_rescan_usb_ids | length > 0 %}
 -- Input rescue — USB input devices behind USB-C docks can settle late and

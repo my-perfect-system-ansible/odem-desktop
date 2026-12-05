@@ -1,0 +1,4 @@
+#!/bin/sh
+# Chevron toggle: points left when collapsed, right when expanded,
+# "HW" marks it as the hardware-stats fold.
+[ -f "$HOME/.cache/waybar/expand" ] && printf 'HW \uF0DA' || printf 'HW \uF0D9'

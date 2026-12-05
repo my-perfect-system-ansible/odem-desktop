@@ -20,14 +20,29 @@ window#waybar {
     font-size: 11px;
     margin: 4px 1px;
     color: {{ hyprland_bar_color_accent }};
-    background: transparent;
+    background-color: transparent;
     border: none;
     box-shadow: none;
 }
+/* The system GTK theme (Adwaita) paints a hover effect on button:hover —
+   a known waybar issue (see the FAQ note in /etc/xdg/waybar/style.css).
+   The override MUST use individual GTK3-valid properties: the CSS
+   shorthand `background:` is silently dropped by GTK3, which is why
+   earlier resets with it never killed the effect. Every channel is
+   pinned: color, image, border, box-shadow, text-shadow. */
 #workspaces button:hover {
-    background: transparent;
+    background-color: transparent;
+    background-image: none;
     border: none;
     box-shadow: none;
+    text-shadow: none;
+}
+#workspaces button:hover {
+    color: {{ hyprland_bar_color_workspace_active }};
+}
+#workspaces button.active {
+    color: {{ hyprland_bar_color_workspace_active }};
+    background-color: transparent;
 }
 #workspaces button.urgent {
     color: #ffffff;
@@ -56,22 +71,37 @@ window#waybar {
     border-radius: 6px;
 }
 
-{% if hyprland_enable_bar_hardware | bool %}/* --- hardware stats --- */
-#cpu, #memory, #temperature, #network {
+/* --- hardware stats (custom modules + native widgets) ---
+   Every custom module sits in an unnamed GtkBox button wrapper, so the
+   theme's button background must be pinned off here too (same class of
+   override as the workspaces block above). */
+#pulseaudio, #battery, #systemd-failed-units, #custom-updates, #custom-expand, #custom-display, #custom-cpu, #custom-mem, #custom-disk, #custom-temp, #custom-net {
     color: {{ hyprland_bar_color_accent }};
     padding: 0 8px;
     margin: 4px 0;
     border-radius: 6px;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
 }
-#temperature.critical {
-    color: #ffffff;
-    background: {{ hyprland_bar_color_active }};
-}
-#network {
-    min-width: {{ hyprland_bar_network_min_width }}px;
+/* waybar 0.16.0 regression (upstream #5459): :hover state lands on the
+   unnamed GtkBox PARENT of a custom module's label, so "#custom-x:hover"
+   never matches. Working form: style the label via the hovered parent box.
+   Native modules keep the plain :hover form. Revisit once waybar ships a
+   fixed release. */
+#pulseaudio:hover, #battery:hover, #systemd-failed-units:hover, #clock:hover,
+box:hover > #custom-updates, box:hover > #custom-expand,
+box:hover > #custom-display, box:hover > #custom-cpu, box:hover > #custom-mem, box:hover > #custom-disk,
+box:hover > #custom-temp, box:hover > #custom-net {
+    color: {{ hyprland_bar_color_workspace_active }};
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    text-shadow: none;
 }
 
-{% endif %}/* --- tray + clock --- */
+/* --- tray + clock --- */
 #tray {
     margin: 0 8px;
 }

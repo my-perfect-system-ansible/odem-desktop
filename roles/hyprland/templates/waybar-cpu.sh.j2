@@ -1,0 +1,13 @@
+#!/bin/sh
+# CPU load: /proc/stat delta between calls (idle = idle+iowait fields;
+# "rest" absorbs the trailing fields — read dumps line leftovers into
+# the last variable, which breaks the arithmetic).
+[ -f "$HOME/.cache/waybar/expand" ] || exit 0
+S="$HOME/.cache/waybar/cpu-prev"
+read -r _ u n s i io irq sirq st rest < /proc/stat
+T1=$(( u + n + s + i + io + irq + sirq + st )); I1=$(( i + io ))
+if [ -f "$S" ]; then
+  read -r T0 I0 < "$S"
+  [ "$T1" -gt "$T0" ] && printf '\uF0E4 %d%%\n' $(( 100 * (T1 - T0 - (I1 - I0)) / (T1 - T0) ))
+fi
+echo "$T1 $I1" > "$S"
