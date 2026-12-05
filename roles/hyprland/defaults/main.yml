@@ -82,6 +82,7 @@ hyprland_config_dst: .config/hypr
 # override per launcher (firefox-esr.png, gedit
 # accessories-text-editor.png). A leading ~/ in a launcher command
 # expands to the user's home at deploy time.
+hyprland_enable_bar_config: true
 hyprland_bar_position: bottom
 hyprland_bar_enable_border: false
 hyprland_bar_dst: .config/waybar
@@ -155,9 +156,11 @@ hyprland_bar_workspaces:
 hyprland_bar_overlay_size: "2380 1000"
 hyprland_bar_pavu_size: "1800 1200"
 
-# Per-workspace wallpapers — one dark, high-res image per workspace,
-# curated live on hive (2026-12-05) from the user's wallpaper collection;
-# ws1 keeps the qtile wormhole. A per-user python
+# Per-workspace wallpapers — the curated dark collection (hive's
+# per-workspace set); the image FILES ship with the essentials role
+# (files/dotfiles/wallpaper, deployed to hyprland_wallpapers_dir on
+# every machine) — this map only picks which of them each workspace
+# uses. A per-user python
 # listener (~/.local/bin/hyprland-wallpaper, deployed by this role)
 # watches Hyprland's socket2 event stream and applies the active
 # workspace's image via swww on every switch; swww-daemon is autostarted
