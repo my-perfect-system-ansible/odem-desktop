@@ -254,7 +254,7 @@ argument_specs:
         type: str
         required: false
         default: /usr/share/images/desktop/wallpaper
-        description: Directory holding the wallpaper images (deployed by mps-desktop-qtile, not by this role)
+        description: Directory holding the wallpaper images (deployed by the essentials role, not by this role)
       hyprland_wallpapers:
         type: dict
         required: false
