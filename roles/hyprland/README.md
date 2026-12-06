@@ -72,7 +72,7 @@ trigger).
 | `hyprland_bar_pavu_size` | `"1800 1200"` | pavucontrol dropdown window size (SUPER+F1 scratchpad) |
 | `hyprland_enable_wallpapers` | `true` | Per-workspace wallpapers — swww daemon + socket2 event listener applying the active workspace's image on every switch (qtile parity; container scenarios set false — the swww build needs cargo + wayland headers) |
 | `hyprland_wallpapers_dir` | `/usr/share/images/desktop/wallpaper` | Directory holding the wallpaper images (deployed by the essentials role, not by this role) |
-| `hyprland_wallpapers` | `[10 items]` | Workspace id -> wallpaper filename inside hyprland_wallpapers_dir (dark curated set, live-tuned on hive; images are host-managed, not role-deployed) |
+| `hyprland_wallpapers` | `[10 items]` | Workspace id -> wallpaper filename inside hyprland_wallpapers_dir (dark curated set, live-tuned on hive; images ship with the essentials role — this role maps filenames only) |
 | `hyprland_wallpaper_default` | `wormhole.jpg` | Fallback wallpaper filename for workspaces not in the map (filename inside hyprland_wallpapers_dir) |
 | `hyprland_wallpaper_transition_type` | `fade` | swww transition type on workspace switch (fade = bezier-eased crossfade; none = instant) |
 | `hyprland_wallpaper_transition_duration` | `"0.75"` | swww transition duration in seconds (applies to the fade type) |

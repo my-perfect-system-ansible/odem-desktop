@@ -269,7 +269,7 @@ argument_specs:
           "8": neon-grid.jpg
           "9": fractal-bulb.jpg
           "10": scifi-hallway.png
-        description: Workspace id -> wallpaper filename inside hyprland_wallpapers_dir (dark curated set, live-tuned on hive; images are host-managed, not role-deployed)
+        description: Workspace id -> wallpaper filename inside hyprland_wallpapers_dir (dark curated set, live-tuned on hive; images ship with the essentials role — this role maps filenames only)
       hyprland_wallpaper_default:
         type: str
         required: false
