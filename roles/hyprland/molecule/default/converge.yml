@@ -12,6 +12,7 @@
       molecule_user:
         user_roles:
           desktop_hyprland: true
+          desktop_trayhub: true
     user_list:
       - name: molecule_user
     hyprland_enable_backports: false

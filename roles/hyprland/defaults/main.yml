@@ -4,6 +4,12 @@ hyprland_enable_backports: true
 hyprland_enable_copr: true
 hyprland_enable_config: true
 
+# Autostart the mps-trayhub tray app from the starter config's
+# hyprland.start handler — per user who ALSO opted into the
+# desktop_trayhub user role, so the session start never execs a launcher
+# that odem.desktop.trayhub did not deploy.
+hyprland_enable_trayhub: true
+
 # Regular configuration
 
 # Debian: hyprland ships only via trixie-backports (0.55.x), installed with
