@@ -41,9 +41,9 @@ trigger).
 | `hyprland_copr` | `nikromen/hyprland` | COPR repo to enable on RedHat (the official wiki's solopasha/hyprland no longer builds fedora-45; nikromen/hyprland is an active ecosystem-only COPR) |
 | `hyprland_packages_fedora` | `[2 items]` | Fedora package list (from the COPR) |
 | `hyprland_packages_bar` | `[6 items]` | Session extras installed on both families (Debian main repo / Fedora dnf) — waybar bar, grim+slurp screenshot bind, sysstat (iostat) and iftop for the monitor dropdowns and bar overlays, jq for the display-menu script's hyprctl -j parsing |
-| `hyprland_kb_layout` | `us` | XKB keyboard layout for the Wayland session (Hyprland does not inherit the system X11 keyboard; mirror localectl per host) |
-| `hyprland_kb_variant` | `""` | XKB keyboard variant |
-| `hyprland_kb_options` | `""` | XKB keyboard options |
+| `hyprland_kb_layout` | `de` | XKB keyboard layout for the Wayland session (Hyprland does not inherit the system X11 keyboard; defaults mirror the fleet's localectl) |
+| `hyprland_kb_variant` | `nodeadkeys` | XKB keyboard variant |
+| `hyprland_kb_options` | `compose:menu` | XKB keyboard options |
 | `hyprland_kb_repeat_rate` | `50` | Keyboard auto-repeat rate (keys per second — the Wayland replacement for `xset r rate`; 50/250 is the established X11 value on this setup) |
 | `hyprland_kb_repeat_delay` | `250` | Keyboard auto-repeat delay in ms before repeating starts (paired with hyprland_kb_repeat_rate) |
 | `hyprland_config_dst` | `.config/hypr` | Home-relative destination for the starter config (hyprland.lua) |

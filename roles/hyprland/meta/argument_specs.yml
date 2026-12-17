@@ -22,15 +22,6 @@ argument_specs:
         required: false
         default: true
         description: Deploy the per-user starter config (~/.config/hypr)
-      hyprland_enable_trayhub:
-        type: bool
-        required: false
-        default: true
-        description: >-
-          Autostart the mps-trayhub tray app from the starter config's
-          hyprland.start handler — rendered per user who also opted into
-          the desktop_trayhub user role (odem.desktop.trayhub deploys the
-          launcher), so the spawn never ships where the app is absent
       hyprland_default_release:
         type: str
         required: false
@@ -73,17 +64,17 @@ argument_specs:
       hyprland_kb_layout:
         type: str
         required: false
-        default: us
-        description: XKB keyboard layout for the Wayland session (Hyprland does not inherit the system X11 keyboard; mirror localectl per host)
+        default: de
+        description: XKB keyboard layout for the Wayland session (Hyprland does not inherit the system X11 keyboard; defaults mirror the fleet's localectl)
       hyprland_kb_variant:
         type: str
         required: false
-        default: ""
+        default: nodeadkeys
         description: XKB keyboard variant
       hyprland_kb_options:
         type: str
         required: false
-        default: ""
+        default: compose:menu
         description: XKB keyboard options
       hyprland_kb_repeat_rate:
         type: int

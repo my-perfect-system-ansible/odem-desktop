@@ -11,3 +11,6 @@
 
 - name: Deploy per-user mps-trayhub
   ansible.builtin.include_tasks: configure.yml
+
+- name: Enable and start mps-trayhub per user
+  ansible.builtin.include_tasks: autostart.yml

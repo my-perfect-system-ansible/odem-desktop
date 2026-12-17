@@ -11,6 +11,12 @@ trayhub_enable_packages: true
 trayhub_enable_rofi: true
 trayhub_enable_gdbrpc: true
 
+# Enable + start the mps-trayhub systemd user unit per opted-in user —
+# the unit (deployed by the repo installer) is WantedBy graphical-session.
+# target, so it starts with every graphical session (any window manager)
+# and the enable --now here also starts it immediately on this role run.
+trayhub_enable_autostart: true
+
 # Regular configuration
 
 # Our app repo (the mps-trayhub tray/launcher app — cloned, then its

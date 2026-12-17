@@ -20,6 +20,8 @@ runs the repo's `install.sh` per opted-in user (app to
 |---|---|---|
 | `trayhub_enable_packages` | `true` | Install the PyQt6 runtime (python3-pyqt6) system-wide |
 | `trayhub_enable_rofi` | `true` | Let the repo installer wire the rofi launcher/config/theme (MPS_TRAYHUB_ENABLE_ROFI) |
+| `trayhub_enable_gdbrpc` | `true` | Clone the gdbrpc repo, run its install.sh per user, deploy the gdbrpc_dashboard plugin |
+| `trayhub_enable_autostart` | `true` | Enable + start the mps-trayhub systemd user unit per opted-in user — starts immediately on the role run and with every graphical session (graphical-session.target), regardless of the window manager |
 | `trayhub_packages` | `- python3-pyqt6` | PyQt6 runtime packages (same name on Debian and Fedora) |
 | `trayhub_repo_dest` | `{{ user_default_repo_dir_mps }}/mps-desktop-trayhub` | Clone destination of our trayhub app repo |
 | `trayhub_repo_url` | `https://github.com/my-perfect-system/mps-desktop-trayhub.git` | Git URL of our trayhub app repo |

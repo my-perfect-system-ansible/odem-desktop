@@ -17,3 +17,8 @@
         path: /home/molecule_user/.local/share/mps-trayhub
       register: trayhub_install
       failed_when: not trayhub_install.stat.exists
+    - name: Per-user systemd user unit exists
+      ansible.builtin.stat:
+        path: /home/molecule_user/.config/systemd/user/mps-trayhub.service
+      register: trayhub_unit
+      failed_when: not trayhub_unit.stat.exists

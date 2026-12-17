@@ -1,0 +1,33 @@
+---
+# Enable + start the mps-trayhub systemd user unit (deployed by the repo
+# installer in configure.yml) per opted-in user. enable --now starts the
+# app immediately on this role run; WantedBy graphical-session.target
+# starts it with every graphical session (Hyprland activates the target
+# natively, the mps qtile autostart script activates it on X sessions) —
+# WM-agnostic. No user manager outside a login (containers): toggle off.
+
+- name: Enable and start mps-trayhub user service per opted-in user
+  block:
+    - name: Resolve uid
+      ansible.builtin.command: id -u {{ entity.name }}
+      register: trayhub_uid
+      changed_when: false
+
+    - name: Enable and start mps-trayhub
+      ansible.builtin.systemd:
+        name: mps-trayhub.service
+        scope: user
+        enabled: true
+        state: started
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ trayhub_uid.stdout }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ trayhub_uid.stdout }}/bus"
+  become: true
+  loop: "{{ user_resolved }}"
+  loop_control:
+    loop_var: entity
+    label: "{{ entity.name }}"
+  when:
+    - entity.user_roles.desktop_trayhub | default(false)
+    - entity.state == 'present'
+    - trayhub_enable_autostart | bool

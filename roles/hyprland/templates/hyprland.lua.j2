@@ -99,14 +99,10 @@ hl.window_rule({ match = { class = "(?i).*mps-bar-(htop|disk|net).*" }, float = 
 -- waybar config + mps theme deploy per user with this role.
 {% if hyprland_enable_wallpapers | bool %}-- Wallpapers: swww daemon + the per-workspace listener (socket2 events
 -- -> swww img). swww is built per user by the role (no Fedora package).
-{% endif %}{% if hyprland_enable_trayhub | bool and entity.user_roles.desktop_trayhub | default(false) %}-- Tray: mps-trayhub (odem.desktop.trayhub deploys ~/.local/bin/
--- mps-trayhub per opted-in user) — spawned per opted-in user, so the
--- start handler never execs a missing launcher.
 {% endif %}hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("nm-applet")
-{% if hyprland_enable_trayhub | bool and entity.user_roles.desktop_trayhub | default(false) %}    hl.exec_cmd("{{ entity.home }}/.local/bin/mps-trayhub")
-{% endif %}{% if hyprland_enable_wallpapers | bool %}    hl.exec_cmd("{{ entity.home }}/.cargo/bin/swww-daemon")
+{% if hyprland_enable_wallpapers | bool %}    hl.exec_cmd("{{ entity.home }}/.cargo/bin/swww-daemon")
     hl.exec_cmd("{{ entity.home }}/.local/bin/hyprland-wallpaper")
 {% endif %}end)
 

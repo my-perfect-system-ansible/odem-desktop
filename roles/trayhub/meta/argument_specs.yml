@@ -25,6 +25,16 @@ argument_specs:
           imports the gdbrpc package via ~/.config/gdbrpc/.env
           (GDBRPC_SITE_PACKAGES); with neither install present it crashes
           the dashboard (ModuleNotFoundError)
+      trayhub_enable_autostart:
+        type: bool
+        required: false
+        default: true
+        description: Enable and start the mps-trayhub systemd user unit
+          (~/.config/systemd/user/mps-trayhub.service, deployed by the repo
+          installer) per opted-in user — enable --now starts it immediately
+          on this role run and WantedBy graphical-session.target starts it
+          with every graphical session regardless of the window manager
+          (container scenarios set false — no user session manager there)
       trayhub_repo_url:
         type: str
         required: false

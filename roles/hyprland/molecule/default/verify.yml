@@ -13,12 +13,6 @@
       register: hyprland_conf
       failed_when: not hyprland_conf.stat.exists
 
-    - name: Trayhub autostart rendered in starter config
-      ansible.builtin.command: grep -c "mps-trayhub" /home/molecule_user/.config/hypr/hyprland.lua
-      register: hyprland_trayhub_lines
-      changed_when: false
-      failed_when: hyprland_trayhub_lines.stdout | int < 1
-
     - name: Per-user waybar config exists
       ansible.builtin.stat:
         path: /home/molecule_user/.config/waybar/config.jsonc

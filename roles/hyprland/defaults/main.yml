@@ -4,12 +4,6 @@ hyprland_enable_backports: true
 hyprland_enable_copr: true
 hyprland_enable_config: true
 
-# Autostart the mps-trayhub tray app from the starter config's
-# hyprland.start handler — per user who ALSO opted into the
-# desktop_trayhub user role, so the session start never execs a launcher
-# that odem.desktop.trayhub did not deploy.
-hyprland_enable_trayhub: true
-
 # Regular configuration
 
 # Debian: hyprland ships only via trixie-backports (0.55.x), installed with
@@ -48,10 +42,11 @@ hyprland_packages_bar:
   - jq
 
 # (/etc/X11/xorg.conf.d/00-keyboard.conf from odem.os.settings); mirror the
-# system layout here (see localectl). Defaults keep the upstream us layout.
-hyprland_kb_layout: us
-hyprland_kb_variant: ""
-hyprland_kb_options: ""
+# system layout here (see localectl). Defaults mirror the fleet's localectl
+# (German, no dead keys, Compose on Menu) — override per host if that drifts.
+hyprland_kb_layout: de
+hyprland_kb_variant: nodeadkeys
+hyprland_kb_options: "compose:menu"
 hyprland_kb_repeat_rate: 50
 hyprland_kb_repeat_delay: 250
 
