@@ -217,7 +217,7 @@ hl.bind(alt .. " + F3", function()
 end)
 hl.bind(alt .. " + F7", function()
     hl.dispatch(hl.dsp.focus({ workspace = 9, on_current_monitor = true }))
-    hl.dispatch(hl.dsp.exec_cmd("pgrep -x spotify >/dev/null || flatpak run com.spotify.Client"))
+    hl.dispatch(hl.dsp.exec_cmd("{{ hyprland_spotify_cmd_fedora if ansible_facts['os_family'] == 'RedHat' else hyprland_spotify_cmd_debian }}"))
 end)
 
 

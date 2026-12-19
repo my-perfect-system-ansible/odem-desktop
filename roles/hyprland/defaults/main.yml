@@ -49,6 +49,12 @@ hyprland_kb_variant: nodeadkeys
 hyprland_kb_options: "compose:menu"
 hyprland_kb_repeat_rate: 50
 hyprland_kb_repeat_delay: 250
+# ALT+F7 (workspace 9) Spotify spawn — family-templated: Debian ships the
+# spotify-client binary (odem.desktop.spotify apt path), Fedora only the
+# flathub com.spotify.Client flatpak. The spawn-if-absent pgrep -x guard
+# works for BOTH — the flatpak instance's comm name is "spotify" too.
+hyprland_spotify_cmd_debian: "pgrep -x spotify >/dev/null || spotify"
+hyprland_spotify_cmd_fedora: "pgrep -x spotify >/dev/null || flatpak run com.spotify.Client"
 
 # Input rescue — Hyprland's startup libinput scan can miss USB input
 # devices that settle late behind USB-C docks (observed with the Lenovo
@@ -58,7 +64,10 @@ hyprland_kb_repeat_delay: 250
 # that unbinds/rebinds the configured USB devices — the automated replug —
 # and a sudoers drop-in (/etc/sudoers.d/99-odem-hyprland-rescan) so
 # opted-in users can run it passwordless from the starter config
-# autostart. Inert unless USB ids are configured per host.
+# autostart — and from a bar-widget click (hyprland_bar_enable_usb_rescan).
+# Inert unless USB ids are configured per host. NOTE — a mid-session
+# re-probe races a running kanata (EVIOCGRAB) for the fresh event nodes:
+# keep kanata off on hosts where the rescue is clickable.
 hyprland_enable_input_rescan: true
 
 # USB devices to re-probe ~5s into every Hyprland session, as
@@ -131,6 +140,14 @@ hyprland_bar_updates_click_command: >-
   kitty --class mps-updates sh -c 'sudo dnf update; echo --- DONE ---;
   read -p "press enter to close"'
 
+# USB input-rescue widget (usb glyph, right side before the tray, NOT in
+# the collapsible HW fold — it must stay clickable exactly when input
+# acts up): click re-probes the configured USB devices via the root
+# helper + sudoers grant — the manual equivalent of the login autostart,
+# for sessions where the keyboard is dead but the mouse still works.
+# Rendered only while the input rescue itself is configured
+# (hyprland_enable_input_rescan + non-empty hyprland_input_rescan_usb_ids).
+hyprland_bar_enable_usb_rescan: true
 # Display-mode picker widget (TV glyph before the volume widget): click
 # opens the rofi two-step menu (monitor -> EDID mode) via the
 # waybar-display-menu script; the mode is applied with a socket-dispatched

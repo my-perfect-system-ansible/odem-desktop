@@ -20,3 +20,15 @@ spotify_packages:
 spotify_flatpak_id: com.spotify.Client
 spotify_flatpak_remote: flathub
 spotify_flatpak_remote_url: https://flathub.org/repo/flathub.flatpakrepo
+# Known Wayland-host failure modes (live-debugged on hive, 2026-12-19), both
+# silent rc-1 instant exits with NO output:
+#  (1) the flathub manifest requests sockets=fallback-x11 — flatpak MASKS
+#      DISPLAY whenever a Wayland socket exists, and the CEF client opens
+#      X11 by default → fix per user:
+#        flatpak override --user --socket=x11 com.spotify.Client
+#  (2) stale ~/.var/app/com.spotify.Client state (from an earlier install)
+#      makes the client exit instantly even with a display — move the dir
+#      aside and it starts (old state is disposable; logins are OAuth).
+# Both are per-user runtime state, NOT role-managed; document for the next
+# Fedora host. (Check: the wrapper backgrounds the binary and exits 0 —
+# a silent `flatpak run` rc 0 does NOT mean the app lives.)

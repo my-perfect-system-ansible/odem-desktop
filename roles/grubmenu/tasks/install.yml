@@ -75,6 +75,18 @@
     state: present
   become: true
 
+- name: Unpin console terminal output for the graphical GRUB menu
+  # Fedora's Anaconda pins GRUB_TERMINAL_OUTPUT="console" in /etc/default/grub,
+  # which forces the text console and silently disables GRUB_THEME — grub.cfg
+  # is generated with no theme load at all (Debian carries no such pin, which
+  # is why the theme works there). Only the explicit console pin is removed;
+  # serial-console setups that pin other outputs stay untouched.
+  ansible.builtin.lineinfile:
+    path: /etc/default/grub
+    regexp: '^GRUB_TERMINAL_OUTPUT="console"$'
+    state: absent
+  become: true
+
 - name: Run update-grub to apply theme (Debian)
   ansible.builtin.command: update-grub
   changed_when: true

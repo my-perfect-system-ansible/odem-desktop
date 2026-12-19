@@ -75,7 +75,7 @@ window#waybar {
    Every custom module sits in an unnamed GtkBox button wrapper, so the
    theme's button background must be pinned off here too (same class of
    override as the workspaces block above). */
-#pulseaudio, #battery, #systemd-failed-units, #custom-updates, #custom-expand, #custom-display, #custom-cpu, #custom-mem, #custom-disk, #custom-temp, #custom-net {
+#pulseaudio, #battery, #systemd-failed-units, #custom-updates, #custom-usb-rescan, #custom-expand, #custom-display, #custom-cpu, #custom-mem, #custom-disk, #custom-temp, #custom-net {
     color: {{ hyprland_bar_color_accent }};
     padding: 0 8px;
     margin: 4px 0;
@@ -92,7 +92,7 @@ window#waybar {
 #pulseaudio:hover, #battery:hover, #systemd-failed-units:hover, #clock:hover,
 box:hover > #custom-updates, box:hover > #custom-expand,
 box:hover > #custom-display, box:hover > #custom-cpu, box:hover > #custom-mem, box:hover > #custom-disk,
-box:hover > #custom-temp, box:hover > #custom-net {
+box:hover > #custom-temp, box:hover > #custom-net, box:hover > #custom-usb-rescan {
     color: {{ hyprland_bar_color_workspace_active }};
     background-color: transparent;
     background-image: none;

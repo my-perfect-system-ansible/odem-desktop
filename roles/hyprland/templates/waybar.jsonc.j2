@@ -5,7 +5,7 @@
     "spacing": 2,
     "modules-left": ["hyprland/workspaces"],
     "modules-center": [{% for launcher in hyprland_bar_launchers %}{{ ("image#" ~ launcher.name) | tojson }}{{ ", " if not loop.last }}{% endfor %}],
-    "modules-right": [{% if hyprland_enable_bar_hardware | bool %}"custom/expand", "custom/net", "custom/cpu", "custom/mem", "custom/disk", "custom/temp", {% endif %}{% if hyprland_bar_enable_display | bool %}"custom/display", {% endif %}{% if hyprland_bar_enable_audio | bool %}"pulseaudio", {% endif %}{% if hyprland_bar_enable_battery | bool %}"battery", {% endif %}{% if hyprland_bar_enable_failed_units | bool %}"systemd-failed-units", {% endif %}{% if hyprland_bar_enable_updates | bool %}"custom/updates", {% endif %}"tray", "clock"],
+    "modules-right": [{% if hyprland_enable_bar_hardware | bool %}"custom/expand", "custom/net", "custom/cpu", "custom/mem", "custom/disk", "custom/temp", {% endif %}{% if hyprland_bar_enable_display | bool %}"custom/display", {% endif %}{% if hyprland_bar_enable_audio | bool %}"pulseaudio", {% endif %}{% if hyprland_bar_enable_battery | bool %}"battery", {% endif %}{% if hyprland_bar_enable_failed_units | bool %}"systemd-failed-units", {% endif %}{% if hyprland_bar_enable_updates | bool %}"custom/updates", {% endif %}{% if hyprland_bar_enable_usb_rescan | bool and hyprland_enable_input_rescan | bool and hyprland_input_rescan_usb_ids | length > 0 %}"custom/usb-rescan", {% endif %}"tray", "clock"],
     "hyprland/workspaces": {
         "format": {{ ('{icon}' if hyprland_bar_workspace_icons else '{name}') | tojson }},
         "on-click": "activate",
@@ -78,6 +78,11 @@
         "interval": 3600,
         "on-click": {{ hyprland_bar_updates_click_command | tojson }},
         "tooltip": false
+    }{% endif %}{% if hyprland_bar_enable_usb_rescan | bool and hyprland_enable_input_rescan | bool and hyprland_input_rescan_usb_ids | length > 0 %},
+    "custom/usb-rescan": {
+        "exec": "printf '\\uF287'",
+        "tooltip": false,
+        "on-click": "sudo -n /usr/local/bin/hyprland-usb-rescan"
     }{% endif %},
     "tray": {
         "spacing": 8,

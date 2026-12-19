@@ -86,6 +86,16 @@ argument_specs:
         required: false
         default: 250
         description: Keyboard auto-repeat delay in ms before repeating starts (paired with hyprland_kb_repeat_rate)
+      hyprland_spotify_cmd_debian:
+        type: str
+        required: false
+        default: "pgrep -x spotify >/dev/null || spotify"
+        description: ALT+F7 (workspace 9) Spotify spawn-if-absent command on Debian (spotify-client apt binary — odem.desktop.spotify apt path); the pgrep -x comm guard works for both families
+      hyprland_spotify_cmd_fedora:
+        type: str
+        required: false
+        default: "pgrep -x spotify >/dev/null || flatpak run com.spotify.Client"
+        description: ALT+F7 (workspace 9) Spotify spawn-if-absent command on Fedora (flathub com.spotify.Client flatpak — no RPM repo; the flatpak instance's comm name is "spotify", so the same pgrep -x guard applies)
       hyprland_config_dst:
         type: str
         required: false
@@ -220,6 +230,11 @@ argument_specs:
         required: false
         default: "kitty --class mps-updates sh -c 'sudo dnf update; echo --- DONE ---; read -p \"press enter to close\"'"
         description: Terminal command spawned on updates-widget click (Fedora/dnf default — Debian hosts override with an apt equivalent in host_vars)
+      hyprland_bar_enable_usb_rescan:
+        type: bool
+        required: false
+        default: true
+        description: "USB input-rescue widget (usb glyph, right side before the tray, NOT in the collapsible HW fold — it must stay clickable exactly when input acts up) — click re-probes the configured USB devices via the root helper + sudoers grant, the manual equivalent of the login autostart; rendered only while the input rescue itself is configured (hyprland_enable_input_rescan + non-empty hyprland_input_rescan_usb_ids). WARNING — incompatible with a running kanata (EVIOCGRAB) in the input chain: kanata needs ~5s to re-register the fresh event nodes after a re-probe and races the compositor's grab meanwhile (in-session typing dies)"
       hyprland_bar_enable_display:
         type: bool
         required: false
