@@ -1,0 +1,7 @@
+# Managed by odem.desktop.lightdm — pin the gtk greeter.
+# Fedora's slick-greeter package ships a dropin (90-slick-greeter.conf) that
+# sets greeter-session=slick-greeter, hijacking LightDM's default greeter —
+# the role's greeter wallpaper lives in lightdm-gtk-greeter.conf, so the gtk
+# greeter must win. Highest dropin number wins, hence 99-*.
+[Seat:*]
+greeter-session=lightdm-gtk-greeter

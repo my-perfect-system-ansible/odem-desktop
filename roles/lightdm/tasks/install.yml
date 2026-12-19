@@ -92,3 +92,25 @@
     create: false
   become: true
   when: lightdm_greeter_conf_stat.stat.exists
+- name: Ensure lightdm dropin directory exists
+  # slick-greeter's 90-* dropin hijacks greeter-session on Fedora; our
+  # greeter wallpaper lives in the gtk greeter config, so pin explicitly.
+  # lightdm_confd_dir is created by autologin.yml only when autologin is
+  # enabled — ensure it here too, the pin applies regardless.
+  ansible.builtin.file:
+    path: "{{ lightdm_confd_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Deploy greeter-session pin dropin
+  ansible.builtin.template:
+    src: greeter.conf.j2
+    dest: "{{ lightdm_confd_dir }}/{{ lightdm_greeter_dropin }}"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify: Restart lightdm

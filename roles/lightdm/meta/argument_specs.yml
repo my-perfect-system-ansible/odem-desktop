@@ -79,6 +79,11 @@ argument_specs:
         required: false
         default: /etc/lightdm/lightdm-gtk-greeter.conf
         description: Path to the lightdm gtk greeter config file
+      lightdm_greeter_dropin:
+        type: str
+        required: false
+        default: 99-mps-greeter.conf
+        description: "greeter-session pin dropin name (in lightdm_confd_dir): pins greeter-session=lightdm-gtk-greeter so slick-greeter's 90-* dropin (which ships greeter-session=slick-greeter) cannot hijack the role's gtk-greeter wallpaper"
       lightdm_packages_x11:
         type: list
         required: false

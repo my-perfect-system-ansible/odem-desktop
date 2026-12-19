@@ -3,5 +3,10 @@
 auth     required       pam_nologin.so
 auth     required       pam_succeed_if.so user != root quiet_success
 auth     sufficient     pam_succeed_if.so user ingroup {{ lightdm_autologin_group }}
+auth     required       pam_permit.so
 account  required       pam_unix.so
 session  required       pam_unix.so
+# pam_permit is load-bearing: without a setcred-capable module in the auth
+# stack, pam_setcred returns PAM_CRED_PERM_DENIED ("Failed to establish PAM
+# credentials") and lightdm aborts the autologin into the greeter — observed
+# live on Fedora 45 (2026-12-19). Every distro autologin PAM ends with it.
